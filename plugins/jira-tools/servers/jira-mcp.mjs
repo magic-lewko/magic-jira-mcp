@@ -2044,7 +2044,7 @@ var require_fast_deep_equal = __commonJS({
       if (a === b) return true;
       if (a && b && typeof a == "object" && typeof b == "object") {
         if (a.constructor !== b.constructor) return false;
-        var length, i, keys;
+        var length, i, keys2;
         if (Array.isArray(a)) {
           length = a.length;
           if (length != b.length) return false;
@@ -2055,13 +2055,13 @@ var require_fast_deep_equal = __commonJS({
         if (a.constructor === RegExp) return a.source === b.source && a.flags === b.flags;
         if (a.valueOf !== Object.prototype.valueOf) return a.valueOf() === b.valueOf();
         if (a.toString !== Object.prototype.toString) return a.toString() === b.toString();
-        keys = Object.keys(a);
-        length = keys.length;
+        keys2 = Object.keys(a);
+        length = keys2.length;
         if (length !== Object.keys(b).length) return false;
         for (i = length; i-- !== 0; )
-          if (!Object.prototype.hasOwnProperty.call(b, keys[i])) return false;
+          if (!Object.prototype.hasOwnProperty.call(b, keys2[i])) return false;
         for (i = length; i-- !== 0; ) {
-          var key = keys[i];
+          var key = keys2[i];
           if (!equal(a[key], b[key])) return false;
         }
         return true;
@@ -6651,8 +6651,8 @@ var require_formats = __commonJS({
         return false;
       const year = +matches[1];
       const month = +matches[2];
-      const day2 = +matches[3];
-      return month >= 1 && month <= 12 && day2 >= 1 && day2 <= (month === 2 && isLeapYear(year) ? 29 : DAYS[month]);
+      const day3 = +matches[3];
+      return month >= 1 && month <= 12 && day3 >= 1 && day3 <= (month === 2 && isLeapYear(year) ? 29 : DAYS[month]);
     }
     function compareDate(d1, d2) {
       if (!(d1 && d2))
@@ -7090,12 +7090,12 @@ function getElementAtPath(obj, path) {
   return path.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
-  const keys = Object.keys(promisesObj);
-  const promises = keys.map((key) => promisesObj[key]);
+  const keys2 = Object.keys(promisesObj);
+  const promises = keys2.map((key) => promisesObj[key]);
   return Promise.all(promises).then((results) => {
     const resolvedObj = {};
-    for (let i = 0; i < keys.length; i++) {
-      resolvedObj[keys[i]] = results[i];
+    for (let i = 0; i < keys2.length; i++) {
+      resolvedObj[keys2[i]] = results[i];
     }
     return resolvedObj;
   });
@@ -8614,8 +8614,8 @@ function handleOptionalObjectResult(result, final, key, input) {
 var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   $ZodType.init(inst, def);
   const _normalized = cached(() => {
-    const keys = Object.keys(def.shape);
-    for (const k of keys) {
+    const keys2 = Object.keys(def.shape);
+    for (const k of keys2) {
       if (!(def.shape[k] instanceof $ZodType)) {
         throw new Error(`Invalid element at key "${k}": expected a Zod schema`);
       }
@@ -8623,9 +8623,9 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     const okeys = optionalKeys(def.shape);
     return {
       shape: def.shape,
-      keys,
-      keySet: new Set(keys),
-      numKeys: keys.length,
+      keys: keys2,
+      keySet: new Set(keys2),
+      numKeys: keys2.length,
       optionalKeys: new Set(okeys)
     };
   });
@@ -11149,11 +11149,11 @@ var ZodEnum = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
   ZodType.init(inst, def);
   inst.enum = def.entries;
   inst.options = Object.values(def.entries);
-  const keys = new Set(Object.keys(def.entries));
+  const keys2 = new Set(Object.keys(def.entries));
   inst.extract = (values, params) => {
     const newEntries = {};
     for (const value of values) {
-      if (keys.has(value)) {
+      if (keys2.has(value)) {
         newEntries[value] = def.entries[value];
       } else
         throw new Error(`Key ${value} not found in enum`);
@@ -11168,7 +11168,7 @@ var ZodEnum = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
   inst.exclude = (values, params) => {
     const newEntries = { ...def.entries };
     for (const value of values) {
-      if (keys.has(value)) {
+      if (keys2.has(value)) {
         delete newEntries[value];
       } else
         throw new Error(`Key ${value} not found in enum`);
@@ -13154,13 +13154,13 @@ var util;
     });
   };
   util2.objectKeys = typeof Object.keys === "function" ? (obj) => Object.keys(obj) : (object3) => {
-    const keys = [];
+    const keys2 = [];
     for (const key in object3) {
       if (Object.prototype.hasOwnProperty.call(object3, key)) {
-        keys.push(key);
+        keys2.push(key);
       }
     }
-    return keys;
+    return keys2;
   };
   util2.find = (arr, checker) => {
     for (const item of arr) {
@@ -15388,8 +15388,8 @@ var ZodObject2 = class _ZodObject extends ZodType2 {
     if (this._cached !== null)
       return this._cached;
     const shape = this._def.shape();
-    const keys = util.objectKeys(shape);
-    this._cached = { shape, keys };
+    const keys2 = util.objectKeys(shape);
+    this._cached = { shape, keys: keys2 };
     return this._cached;
   }
   _parse(input) {
@@ -17953,7 +17953,7 @@ function parseMapDef(def, refs) {
   if (refs.mapStrategy === "record") {
     return parseRecordDef(def, refs);
   }
-  const keys = parseDef(def.keyType._def, {
+  const keys2 = parseDef(def.keyType._def, {
     ...refs,
     currentPath: [...refs.currentPath, "items", "items", "0"]
   }) || parseAnyDef(refs);
@@ -17966,7 +17966,7 @@ function parseMapDef(def, refs) {
     maxItems: 125,
     items: {
       type: "array",
-      items: [keys, values],
+      items: [keys2, values],
       minItems: 2,
       maxItems: 2
     }
@@ -21121,17 +21121,21 @@ __export(jira_client_exports, {
   createSprint: () => createSprint,
   createTestCycle: () => createTestCycle,
   debug: () => debug,
+  deleteIssueLink: () => deleteIssueLink,
   doTransition: () => doTransition,
   expandKeys: () => expandKeys,
   findUsers: () => findUsers,
   getActiveSprint: () => getActiveSprint,
   getBoard: () => getBoard,
   getBoardConfiguration: () => getBoardConfiguration,
+  getCreateMeta: () => getCreateMeta,
   getEpicIssues: () => getEpicIssues,
   getIssue: () => getIssue,
+  getIssueEditMeta: () => getIssueEditMeta,
   getMyself: () => getMyself,
   getProject: () => getProject,
   getProjectProperty: () => getProjectProperty,
+  getProjectStatuses: () => getProjectStatuses,
   getSprintIssues: () => getSprintIssues,
   getTestCycle: () => getTestCycle,
   getTestSteps: () => getTestSteps,
@@ -21330,6 +21334,19 @@ function listStatuses(config2) {
 function getProject(config2, projectKey) {
   return jiraFetch(config2, `/rest/api/2/project/${encodeURIComponent(projectKey)}`, { what: `project ${projectKey}` });
 }
+function getProjectStatuses(config2, projectKey) {
+  return jiraFetch(config2, `/rest/api/2/project/${encodeURIComponent(projectKey)}/statuses`, {
+    what: `statuses of project ${projectKey}`
+  });
+}
+function getCreateMeta(config2, projectKey, issueTypeIds) {
+  const path = "/rest/api/2/issue/createmeta" + query({
+    projectKeys: projectKey,
+    issuetypeIds: issueTypeIds.join(","),
+    expand: "projects.issuetypes.fields"
+  });
+  return jiraFetch(config2, path, { what: `create screen of project ${projectKey}` });
+}
 function getBoardConfiguration(config2, boardId) {
   return jiraFetch(config2, `/rest/agile/1.0/board/${boardId}/configuration`, { what: `board configuration for ${boardId}` });
 }
@@ -21385,12 +21402,18 @@ function listTransitions(config2, key) {
     what: `transitions of ${key}`
   });
 }
-function doTransition(config2, key, transitionId) {
+function doTransition(config2, key, transitionId, { fields } = {}) {
+  const body = { transition: { id: String(transitionId) } };
+  if (fields) body.fields = fields;
   return jiraFetch(config2, `/rest/api/2/issue/${encodeURIComponent(key)}/transitions`, {
     method: "POST",
-    body: { transition: { id: String(transitionId) } },
+    body,
     what: `transition of ${key}`
   });
+}
+function getIssueEditMeta(config2, key) {
+  const path = `/rest/api/2/issue/${encodeURIComponent(key)}` + query({ fields: "issuetype,status,issuelinks", expand: "editmeta,transitions.fields" });
+  return jiraFetch(config2, path, { what: `edit metadata of ${key}` });
 }
 function addAttachment(config2, key, { filename, bytes }) {
   const form = new FormData();
@@ -21410,6 +21433,12 @@ function linkIssues(config2, { type, from, to }) {
     method: "POST",
     body: { type: { name: type }, inwardIssue: { key: from }, outwardIssue: { key: to } },
     what: `link ${from} \u2192 ${to}`
+  });
+}
+function deleteIssueLink(config2, linkId) {
+  return jiraFetch(config2, `/rest/api/2/issueLink/${encodeURIComponent(linkId)}`, {
+    method: "DELETE",
+    what: `issue link ${linkId}`
   });
 }
 function addIssuesToEpic(config2, epicKey, issueKeys) {
@@ -21713,37 +21742,287 @@ _(ai-generated \xB7 jira-tools)_`;
   }
 };
 
-// plugins/jira-tools/src/tools/assign-to-epic.mjs
-var MAX_KEYS = 20;
-var assign_to_epic_default = {
-  name: "assign_to_epic",
-  config: {
-    title: "Assign issues to epic (WRITE)",
-    description: `Link existing issues to an epic (Agile API). Accepts keys and inclusive ranges ("PROJ-98..111"), max ${MAX_KEYS} per call. Present the resolved list to the user for confirmation BEFORE calling. Each assigned issue counts against the per-session write budget; all affected projects must have writes enabled.`,
-    inputSchema: {
-      epic_key: external_exports.string().describe('Target epic key, e.g. "PROJ-200"'),
-      keys: external_exports.array(external_exports.string()).min(1).describe('Issue keys and/or ranges to assign, e.g. ["PROJ-101", "PROJ-105..110"]')
-    }
+// plugins/jira-tools/src/project-rules.mjs
+var RULES_PROPERTY = "jira-tools";
+var COMPONENT_RULE = external_exports.object({
+  component: external_exports.string().min(1),
+  assignees: external_exports.array(external_exports.string().min(1)).min(1),
+  issueTypes: external_exports.array(external_exports.string().min(1)).optional()
+});
+var RULES_VALUE = external_exports.object({
+  componentRules: external_exports.array(COMPONENT_RULE).optional(),
+  updatedBy: external_exports.string().optional(),
+  updatedAt: external_exports.string().optional()
+}).passthrough();
+async function readPropertyObject(config2, client, project) {
+  const raw = await client.getProjectProperty(config2, project, RULES_PROPERTY);
+  return isPlainObject3(raw) ? raw : {};
+}
+function isPlainObject3(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+async function readProjectProperty(config2, client, project) {
+  try {
+    return { value: await client.getProjectProperty(config2, project, RULES_PROPERTY) };
+  } catch (err) {
+    debug("project property unavailable:", err?.message);
+    return { error: err };
+  }
+}
+function parseProjectRules(raw, project) {
+  if (raw === null || raw === void 0) return { value: {}, componentRules: [] };
+  const parsed = RULES_VALUE.safeParse(raw);
+  if (!parsed.success) {
+    return {
+      value: {},
+      componentRules: [],
+      warning: `The shared rules of ${project} are not valid, so none was applied. Save them again with set_project_rules.`
+    };
+  }
+  return { value: parsed.data, componentRules: parsed.data.componentRules ?? [] };
+}
+async function loadProjectRules(config2, client, project) {
+  const raw = await client.getProjectProperty(config2, project, RULES_PROPERTY);
+  return parseProjectRules(raw, project);
+}
+async function loadRulesForWrite(config2, client, project, preRead) {
+  const read = preRead ?? await readProjectProperty(config2, client, project);
+  if ("error" in read) {
+    return {
+      componentRules: [],
+      warning: `The shared rules of ${project} could not be read (${read.error?.message ?? read.error}), so no rule component was added.`
+    };
+  }
+  return parseProjectRules(read.value, project);
+}
+function componentsForAssignee(componentRules, { assignee, issueType }) {
+  const who = String(assignee ?? "").trim().toLowerCase();
+  if (!who) return [];
+  const type = String(issueType ?? "").trim().toLowerCase();
+  const out = [];
+  for (const rule of componentRules ?? []) {
+    if (!rule.assignees.some((name) => name.toLowerCase() === who)) continue;
+    if (rule.issueTypes?.length && !rule.issueTypes.some((t) => t.toLowerCase() === type)) continue;
+    if (!out.some((c) => c.toLowerCase() === rule.component.toLowerCase())) out.push(rule.component);
+  }
+  return out;
+}
+function mergeComponents(current, extra) {
+  const list = [...current];
+  const added = [];
+  for (const name of extra) {
+    if (list.some((c) => c.toLowerCase() === name.toLowerCase())) continue;
+    list.push(name);
+    added.push(name);
+  }
+  return { list, added };
+}
+function formatComponentRules(componentRules, displayNames = /* @__PURE__ */ new Map()) {
+  return componentRules.map((rule) => {
+    const who = rule.assignees.map((name) => displayNames.has(name) ? `${name} (${displayNames.get(name)})` : name);
+    const types = rule.issueTypes?.length ? rule.issueTypes.join(", ") : "Any type";
+    return `- ${types} \u2192 ${rule.component}: ${who.join(", ")}`;
+  });
+}
+
+// plugins/jira-tools/src/registry/roles.mjs
+var ISSUE_TYPE_ROLES = ["decision", "question"];
+var FIELD_ROLES = [
+  "level",
+  "rationale",
+  "not_included",
+  "still_stands",
+  "decision_date",
+  "kind",
+  "answer",
+  "closes_when",
+  "section",
+  "recommendation",
+  "recommended_level"
+];
+var STATUS_ROLES = ["proposed", "in_force", "superseded", "partially_superseded", "open", "resolved"];
+var TRANSITION_ROLES = [
+  "accept",
+  "supersede",
+  "supersede_partially",
+  "revert_accept",
+  "revert_supersede",
+  "resolve",
+  "reopen"
+];
+var LINK_ROLES = ["supersedes", "resolves", "concerns", "concerns_area"];
+var CREATE_FIELDS = {
+  decision: ["level", "kind", "rationale", "not_included", "decision_date"],
+  question: ["closes_when", "section", "recommendation", "recommended_level"]
+};
+var TRANSITION_FIELDS = ["still_stands", "answer"];
+var OPTION_FIELDS = {
+  section: "sectionOptions",
+  level: "levelOptions",
+  kind: "kindOptions",
+  recommended_level: "recommendedLevelOptions"
+};
+var ENGLISH_NAMES = {
+  issueTypes: {
+    decision: ["Decision"],
+    question: ["Question"]
   },
-  /**
-   * @param {{epic_key: string, keys: string[]}} args
-   * @param {{config: object, client: object}} ctx
-   * @returns {Promise<string>}
-   */
-  async run({ epic_key, keys }, { config: config2, client }) {
-    const epic = epic_key.trim().toUpperCase();
-    const expanded = expandKeys(keys);
-    if (expanded.length === 0) {
-      throw new JiraError("Provide at least one issue key (ranges supported: PROJ-98..111).");
-    }
-    if (expanded.length > MAX_KEYS) {
-      throw new JiraError(`Too many issues at once (${expanded.length}, limit ${MAX_KEYS}). Split into smaller batches.`);
-    }
-    for (let i = 0; i < expanded.length; i++) consumeWriteBudget(config2, "write");
-    await client.addIssuesToEpic(config2, epic, expanded);
-    return `Linked ${expanded.length} issues to epic ${epic}: ${expanded.join(", ")} \u2014 ${config2.server}/browse/${epic}`;
+  fields: {
+    level: ["Level"],
+    rationale: ["Rationale"],
+    not_included: ["Not included"],
+    still_stands: ["Still stands"],
+    decision_date: ["Decision date"],
+    kind: ["Kind"],
+    answer: ["Answer"],
+    closes_when: ["Closes when"],
+    section: ["Section"],
+    recommendation: ["Recommendation"],
+    recommended_level: ["Recommended level"]
+  },
+  statuses: {
+    proposed: ["Proposed"],
+    in_force: ["In force"],
+    superseded: ["Superseded"],
+    partially_superseded: ["Partially superseded"],
+    open: ["Open"],
+    resolved: ["Resolved"]
+  },
+  transitions: {
+    accept: ["Accept"],
+    supersede: ["Supersede"],
+    supersede_partially: ["Supersede partially"],
+    revert_accept: ["Revert to proposed"],
+    revert_supersede: ["Revert supersession"],
+    resolve: ["Resolve"],
+    reopen: ["Reopen"]
+  },
+  linkTypes: {
+    supersedes: ["Supersedes"],
+    resolves: ["Resolves"],
+    concerns: ["Concerns"],
+    concerns_area: ["Concerns area"]
   }
 };
+var SYSTEM_STATUS_IDS = { open: "1", resolved: "5" };
+var EDITABLE_STATUS_ROLES = ["proposed", "in_force", "open", "resolved"];
+var STATUS_TYPE = {
+  proposed: "decision",
+  in_force: "decision",
+  superseded: "decision",
+  partially_superseded: "decision",
+  open: "question",
+  resolved: "question"
+};
+
+// plugins/jira-tools/src/registry/profile.mjs
+var REGISTRY_KEY = "registry";
+var ID = external_exports.string().min(1);
+function roleMap(roles, value) {
+  return external_exports.object(Object.fromEntries(roles.map((role) => [role, value.optional()]))).passthrough();
+}
+var LINK_TYPE = external_exports.object({
+  id: ID,
+  name: external_exports.string().min(1),
+  inward: external_exports.string().optional(),
+  outward: external_exports.string().optional()
+});
+var TRANSITION = external_exports.record(external_exports.string(), ID);
+var OPTION = external_exports.object({ id: ID, value: external_exports.string() });
+var REGISTRY_PROFILE = external_exports.object({
+  issueTypes: roleMap(ISSUE_TYPE_ROLES, ID).optional(),
+  fields: roleMap(FIELD_ROLES, ID).optional(),
+  statuses: roleMap(STATUS_ROLES, ID).optional(),
+  transitions: roleMap(TRANSITION_ROLES, TRANSITION).optional(),
+  linkTypes: roleMap(LINK_ROLES, LINK_TYPE).optional(),
+  sectionOptions: external_exports.array(OPTION).optional(),
+  levelOptions: external_exports.array(external_exports.string()).optional(),
+  kindOptions: external_exports.array(external_exports.string()).optional(),
+  recommendedLevelOptions: external_exports.array(external_exports.string()).optional(),
+  names: external_exports.record(external_exports.string(), external_exports.string()).optional(),
+  updatedBy: external_exports.string().optional(),
+  updatedAt: external_exports.string().optional()
+}).passthrough();
+var MAP_SECTIONS = ["issueTypes", "fields", "statuses", "linkTypes", "names"];
+var LIST_SECTIONS = ["sectionOptions", "levelOptions", "kindOptions", "recommendedLevelOptions"];
+function parseRegistryProfile(rawPropertyValue, project = "the project") {
+  if (!isPlainObject3(rawPropertyValue)) return { profile: null };
+  const raw = rawPropertyValue[REGISTRY_KEY];
+  if (raw === void 0 || raw === null) return { profile: null };
+  const parsed = REGISTRY_PROFILE.safeParse(raw);
+  if (!parsed.success) {
+    return {
+      profile: null,
+      warning: `The register profile of ${project} is not valid, so it was ignored. Save it again with /jira-tools:registry-config.`
+    };
+  }
+  return { profile: parsed.data };
+}
+async function loadRegistryProfile(config2, client, project) {
+  const raw = await client.getProjectProperty(config2, project, RULES_PROPERTY);
+  return parseRegistryProfile(raw, project);
+}
+async function requireRegistryProfile(config2, client, project) {
+  const { profile, warning } = await loadRegistryProfile(config2, client, project);
+  if (!profile) {
+    throw new JiraError(warning ?? `Project ${project} has no register profile \u2014 run /jira-tools:registry-config ${project}.`);
+  }
+  return profile;
+}
+function mergeProfile(stored, discovered) {
+  const base = stored ?? {};
+  const out = { ...base };
+  for (const section of MAP_SECTIONS) {
+    if (base[section] || discovered[section]) out[section] = { ...base[section], ...discovered[section] };
+  }
+  if (base.transitions || discovered.transitions) {
+    const transitions = { ...base.transitions };
+    for (const [role, byStatus] of Object.entries(discovered.transitions ?? {})) {
+      transitions[role] = { ...transitions[role], ...byStatus };
+    }
+    out.transitions = transitions;
+  }
+  for (const section of LIST_SECTIONS) {
+    if (discovered[section]) out[section] = discovered[section];
+  }
+  for (const key of ["updatedBy", "updatedAt"]) {
+    if (discovered[key]) out[key] = discovered[key];
+  }
+  return out;
+}
+async function saveRegistryProfile(config2, client, project, profile) {
+  const base = await readPropertyObject(config2, client, project);
+  const value = { ...base, [REGISTRY_KEY]: profile };
+  await client.setProjectProperty(config2, project, RULES_PROPERTY, value);
+  return value;
+}
+function requireRole(profile, path, fromStatus) {
+  const [section, role] = path.split(".");
+  if (section === "transitions") {
+    const id = profile?.transitions?.[role]?.[fromStatus];
+    if (id) return id;
+    throw new JiraError(
+      `Transition ${role} from ${fromStatus} is not in the register profile \u2014 run /jira-tools:registry-config with a sample issue in that status.`
+    );
+  }
+  const value = profile?.[section]?.[role];
+  if (value) return value;
+  throw new JiraError(`${describeRole(section)} ${role} is not in the register profile \u2014 run /jira-tools:registry-config.`);
+}
+function describeRole(section) {
+  switch (section) {
+    case "issueTypes":
+      return "Issue type";
+    case "fields":
+      return "Field";
+    case "statuses":
+      return "Status";
+    case "linkTypes":
+      return "Link type";
+    default:
+      return "Role";
+  }
+}
 
 // plugins/jira-tools/src/wiki-markup.mjs
 var SENTINEL = "";
@@ -21825,72 +22104,6 @@ function inline(s) {
   return t.replace(new RegExp(`${SENTINEL}C(\\d+)${SENTINEL}`, "g"), (_, n) => codes[Number(n)]);
 }
 
-// plugins/jira-tools/src/project-rules.mjs
-var RULES_PROPERTY = "jira-tools";
-var COMPONENT_RULE = external_exports.object({
-  component: external_exports.string().min(1),
-  assignees: external_exports.array(external_exports.string().min(1)).min(1),
-  issueTypes: external_exports.array(external_exports.string().min(1)).optional()
-});
-var RULES_VALUE = external_exports.object({
-  componentRules: external_exports.array(COMPONENT_RULE).optional(),
-  updatedBy: external_exports.string().optional(),
-  updatedAt: external_exports.string().optional()
-}).passthrough();
-async function loadProjectRules(config2, client, project) {
-  const raw = await client.getProjectProperty(config2, project, RULES_PROPERTY);
-  if (raw === null || raw === void 0) return { value: {}, componentRules: [] };
-  const parsed = RULES_VALUE.safeParse(raw);
-  if (!parsed.success) {
-    return {
-      value: {},
-      componentRules: [],
-      warning: `The shared rules of ${project} are not valid, so none was applied. Save them again with set_project_rules.`
-    };
-  }
-  return { value: parsed.data, componentRules: parsed.data.componentRules ?? [] };
-}
-async function loadRulesForWrite(config2, client, project) {
-  try {
-    return await loadProjectRules(config2, client, project);
-  } catch (err) {
-    debug("project rules unavailable:", err?.message);
-    return {
-      componentRules: [],
-      warning: `The shared rules of ${project} could not be read (${err?.message ?? err}), so no rule component was added.`
-    };
-  }
-}
-function componentsForAssignee(componentRules, { assignee, issueType }) {
-  const who = String(assignee ?? "").trim().toLowerCase();
-  if (!who) return [];
-  const type = String(issueType ?? "").trim().toLowerCase();
-  const out = [];
-  for (const rule of componentRules ?? []) {
-    if (!rule.assignees.some((name) => name.toLowerCase() === who)) continue;
-    if (rule.issueTypes?.length && !rule.issueTypes.some((t) => t.toLowerCase() === type)) continue;
-    if (!out.some((c) => c.toLowerCase() === rule.component.toLowerCase())) out.push(rule.component);
-  }
-  return out;
-}
-function mergeComponents(current, extra) {
-  const list = [...current];
-  const added = [];
-  for (const name of extra) {
-    if (list.some((c) => c.toLowerCase() === name.toLowerCase())) continue;
-    list.push(name);
-    added.push(name);
-  }
-  return { list, added };
-}
-function formatComponentRules(componentRules, displayNames = /* @__PURE__ */ new Map()) {
-  return componentRules.map((rule) => {
-    const who = rule.assignees.map((name) => displayNames.has(name) ? `${name} (${displayNames.get(name)})` : name);
-    const types = rule.issueTypes?.length ? rule.issueTypes.join(", ") : "Any type";
-    return `- ${types} \u2192 ${rule.component}: ${who.join(", ")}`;
-  });
-}
-
 // plugins/jira-tools/src/issue-fields.mjs
 var EPIC_LINK_FIELD = { profileKey: "epicLinkField", fieldName: "Epic Link", customSuffix: ":gh-epic-link" };
 var SPRINT_FIELD = { profileKey: "sprintField", fieldName: "Sprint", customSuffix: ":gh-sprint" };
@@ -21916,7 +22129,7 @@ var ROLE_PATTERNS = {
 async function loadProjectTypes(config2, client, project) {
   try {
     const proj = await client.getProject(config2, project);
-    return (proj?.issueTypes ?? []).map((t) => ({ name: String(t.name), subtask: Boolean(t.subtask) }));
+    return (proj?.issueTypes ?? []).map((t) => ({ id: t.id === void 0 ? void 0 : String(t.id), name: String(t.name), subtask: Boolean(t.subtask) }));
   } catch (err) {
     debug("project issue types unavailable, passing the type name through:", err?.message);
     return [];
@@ -22072,15 +22285,303 @@ async function buildIssueFields(args, { config: config2, client, project, projec
   if (args.sprint_id !== void 0) {
     fields[await resolveField(config2, client, project, SPRINT_FIELD)] = args.sprint_id;
   }
-  const epicName = args.epic_name?.trim() || (isEpicType(config2, project, typeName, requestedType) ? summary : void 0);
-  if (epicName) {
-    fields[await resolveField(config2, client, project, EPIC_NAME_FIELD)] = epicName;
+  const epicName2 = args.epic_name?.trim() || (isEpicType(config2, project, typeName, requestedType) ? summary : void 0);
+  if (epicName2) {
+    fields[await resolveField(config2, client, project, EPIC_NAME_FIELD)] = epicName2;
   }
   if (args.story_points !== void 0) {
     fields[await resolveField(config2, client, project, STORY_POINTS_FIELD)] = args.story_points;
   }
   return { fields, summary, typeName, parentKey, ruleComponents };
 }
+
+// plugins/jira-tools/src/registry/read.mjs
+var LIST_CAP = 500;
+var BASE_FIELDS = ["summary", "status", "issuetype", "issuelinks", "created", "description", "assignee"];
+async function registerContext(config2, client, project) {
+  const profile = await requireRegistryProfile(config2, client, project);
+  const epicField = await resolveField(config2, client, project, EPIC_LINK_FIELD);
+  return { project, profile, epicField, epicCf: jqlField(epicField) };
+}
+function jqlField(fieldId) {
+  const m = /^customfield_(\d+)$/.exec(String(fieldId));
+  return m ? `cf[${m[1]}]` : String(fieldId);
+}
+function jqlString(value) {
+  return `"${String(value).replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;
+}
+function readFields(ctx) {
+  return [.../* @__PURE__ */ new Set([...BASE_FIELDS, ctx.epicField, ...Object.values(ctx.profile.fields ?? {})])];
+}
+function projectOf(key) {
+  const m = /^([A-Z][A-Z0-9_]*)-\d+$/.exec(String(key).trim().toUpperCase());
+  if (!m) throw new JiraError(`"${key}" is not an issue key (expected e.g. PROJ-42).`);
+  return m[1];
+}
+function rolesOf(issue2, profile) {
+  const typeId = String(issue2?.fields?.issuetype?.id ?? "");
+  const statusId = String(issue2?.fields?.status?.id ?? "");
+  const type = Object.keys(profile.issueTypes ?? {}).find((role) => String(profile.issueTypes[role]) === typeId);
+  const status = Object.keys(profile.statuses ?? {}).find((role) => String(profile.statuses[role]) === statusId);
+  return { type, status };
+}
+function registerLinks(issue2, profile) {
+  const roleByTypeId = new Map(Object.entries(profile.linkTypes ?? {}).map(([role, t]) => [String(t.id), role]));
+  const out = [];
+  for (const link of issue2?.fields?.issuelinks ?? []) {
+    const role = roleByTypeId.get(String(link.type?.id));
+    if (!role) continue;
+    const otherIssue = link.inwardIssue ?? link.outwardIssue;
+    if (!otherIssue) continue;
+    out.push({
+      role,
+      id: String(link.id),
+      direction: link.inwardIssue ? "from" : "to",
+      other: {
+        key: otherIssue.key,
+        summary: otherIssue.fields?.summary,
+        typeId: otherIssue.fields?.issuetype?.id ? String(otherIssue.fields.issuetype.id) : void 0,
+        statusId: otherIssue.fields?.status?.id ? String(otherIssue.fields.status.id) : void 0
+      }
+    });
+  }
+  return out;
+}
+function fieldValue(issue2, fieldId) {
+  if (!fieldId) return void 0;
+  const v = issue2?.fields?.[fieldId];
+  if (v === null || v === void 0 || v === "") return void 0;
+  if (typeof v === "object") return v.value ?? v.name ?? void 0;
+  return String(v);
+}
+function others(links, role, direction) {
+  return links.filter((l) => l.role === role && l.direction === direction).map((l) => l.other);
+}
+function areasOf(issue2, links, epicField) {
+  const main = issue2?.fields?.[epicField];
+  const out = main ? [{ key: String(main) }] : [];
+  for (const other of others(links, "concerns_area", "to")) {
+    if (!out.some((a) => a.key === other.key)) out.push(other);
+  }
+  return out;
+}
+function daysSince(iso, now = Date.now()) {
+  const t = Date.parse(iso ?? "");
+  return Number.isNaN(t) ? void 0 : Math.max(0, Math.floor((now - t) / 864e5));
+}
+function mapDecision(issue2, { profile, epicField }) {
+  const f = profile.fields ?? {};
+  const links = registerLinks(issue2, profile);
+  return {
+    kind: "decision",
+    key: issue2.key,
+    summary: issue2.fields?.summary ?? "",
+    status: rolesOf(issue2, profile).status,
+    statusName: issue2.fields?.status?.name,
+    level: fieldValue(issue2, f.level),
+    decisionKind: fieldValue(issue2, f.kind),
+    date: fieldValue(issue2, f.decision_date),
+    rationale: fieldValue(issue2, f.rationale),
+    notIncluded: fieldValue(issue2, f.not_included),
+    stillStands: fieldValue(issue2, f.still_stands),
+    areas: areasOf(issue2, links, epicField),
+    concerns: others(links, "concerns", "to"),
+    successors: others(links, "supersedes", "from"),
+    predecessors: others(links, "supersedes", "to"),
+    resolves: others(links, "resolves", "to")
+  };
+}
+function mapQuestion(issue2, { profile, epicField }, now = Date.now()) {
+  const f = profile.fields ?? {};
+  const links = registerLinks(issue2, profile);
+  const byDecision = others(links, "resolves", "from");
+  const byQuestion = others(links, "supersedes", "from");
+  return {
+    kind: "question",
+    key: issue2.key,
+    summary: issue2.fields?.summary ?? "",
+    status: rolesOf(issue2, profile).status,
+    statusName: issue2.fields?.status?.name,
+    context: issue2.fields?.description || void 0,
+    closesWhen: fieldValue(issue2, f.closes_when),
+    section: fieldValue(issue2, f.section),
+    assignee: issue2.fields?.assignee?.name ?? void 0,
+    assigneeName: issue2.fields?.assignee?.displayName ?? void 0,
+    recommendation: fieldValue(issue2, f.recommendation),
+    recommendedLevel: fieldValue(issue2, f.recommended_level),
+    answer: fieldValue(issue2, f.answer),
+    closedBy: byDecision[0] ?? byQuestion[0],
+    closedByKind: byDecision[0] ? "decision" : byQuestion[0] ? "question" : void 0,
+    repeats: others(links, "supersedes", "to"),
+    areas: areasOf(issue2, links, epicField),
+    concerns: others(links, "concerns", "to"),
+    created: issue2.fields?.created,
+    waitingDays: daysSince(issue2.fields?.created, now)
+  };
+}
+async function searchAll(config2, client, jql, fields, cap = LIST_CAP) {
+  const issues = [];
+  let total = Infinity;
+  while (issues.length < Math.min(total, cap)) {
+    const page = await client.searchIssues(config2, {
+      jql,
+      fields,
+      startAt: issues.length,
+      maxResults: Math.min(100, cap - issues.length)
+    });
+    total = page.total ?? 0;
+    if (!page.issues?.length) break;
+    issues.push(...page.issues);
+  }
+  return { issues: issues.slice(0, cap), total: Number.isFinite(total) ? total : issues.length };
+}
+function areaCondition(ctx, epicKey) {
+  const inward = ctx.profile.linkTypes?.concerns_area?.inward;
+  const byEpic = `${ctx.epicCf} = ${epicKey}`;
+  return inward ? `(${byEpic} OR issue in linkedIssues(${epicKey}, ${jqlString(inward)}))` : byEpic;
+}
+function concernsCondition(ctx, storyKey) {
+  const inward = ctx.profile.linkTypes?.concerns?.inward;
+  if (!inward) throw new JiraError("Link type concerns is not in the register profile \u2014 run /jira-tools:registry-config.");
+  return `issue in linkedIssues(${storyKey}, ${jqlString(inward)})`;
+}
+var MAX_KEYS = 20;
+async function readEntries(config2, client, keys2, typeRole) {
+  const wanted = [...new Set(keys2.map((k) => String(k).trim().toUpperCase()).filter(Boolean))];
+  if (!wanted.length) throw new JiraError(`Give at least one ${typeRole} key.`);
+  if (wanted.length > MAX_KEYS) throw new JiraError(`Too many keys at once (${wanted.length}, limit ${MAX_KEYS}).`);
+  const contexts = /* @__PURE__ */ new Map();
+  const views = [];
+  const errors = [];
+  for (const key of wanted) {
+    try {
+      const project = projectOf(key);
+      if (!contexts.has(project)) contexts.set(project, await registerContext(config2, client, project));
+      const ctx = contexts.get(project);
+      const issue2 = await client.getIssue(config2, key, { fields: readFields(ctx) });
+      const roles = rolesOf(issue2, ctx.profile);
+      if (roles.type !== typeRole) {
+        throw new JiraError(`${key} is not a ${typeRole} (it is a ${issue2?.fields?.issuetype?.name ?? "other issue"}).`);
+      }
+      views.push(typeRole === "decision" ? mapDecision(issue2, ctx) : mapQuestion(issue2, ctx));
+    } catch (err) {
+      errors.push(`! ${key}: ${err?.message ?? err}`);
+    }
+  }
+  return { views, errors };
+}
+function queueOrder(views, sectionOptions = []) {
+  const rank = (q) => {
+    const i = sectionOptions.findIndex((o) => o.value === q.section);
+    return i === -1 ? sectionOptions.length : i;
+  };
+  return [...views].sort((a, b) => rank(a) - rank(b) || (b.waitingDays ?? 0) - (a.waitingDays ?? 0) || a.key.localeCompare(b.key));
+}
+async function loadEntry(config2, client, key, typeRole) {
+  const issueKey = String(key).trim().toUpperCase();
+  const ctx = await registerContext(config2, client, projectOf(issueKey));
+  const issue2 = await client.getIssue(config2, issueKey, { fields: readFields(ctx) });
+  if (rolesOf(issue2, ctx.profile).type !== typeRole) {
+    throw new JiraError(`Not written \u2014 ${issueKey} is not a ${typeRole} (it is a ${issue2?.fields?.issuetype?.name ?? "other issue"}).`);
+  }
+  return { ctx, issue: issue2, view: typeRole === "decision" ? mapDecision(issue2, ctx) : mapQuestion(issue2, ctx) };
+}
+
+// plugins/jira-tools/src/registry/guard.mjs
+var INSTEAD = {
+  create: "add_decision or add_question",
+  transition: "add_decision (overturns, refines, answers), close_question, mark_partly_overturned or undo_supersession",
+  update: "set_decision_level, set_decision_kind, set_decision_areas or edit_question",
+  link: "add_decision, add_question, close_question, mark_partly_overturned or set_decision_areas",
+  epic: "set_decision_areas"
+};
+async function guardProfile(config2, client, project, preRead) {
+  const read = preRead ?? await readProjectProperty(config2, client, project);
+  if ("error" in read) {
+    return {
+      profile: null,
+      read,
+      warning: `The register profile of ${project} could not be read (${read.error?.message ?? read.error}), so the register guard was skipped.`
+    };
+  }
+  const { profile, warning } = parseRegistryProfile(read.value, project);
+  return { profile, warning, read };
+}
+function registerTypeOf(profile, typeId) {
+  if (!profile || typeId === void 0) return void 0;
+  return ISSUE_TYPE_ROLES.find((role) => String(profile.issueTypes?.[role]) === String(typeId));
+}
+function requestedRegisterType(profile, resolved, requested) {
+  if (!profile) return void 0;
+  if (resolved?.id) return registerTypeOf(profile, resolved.id);
+  const wanted = String(resolved?.name ?? requested ?? "").trim().toLowerCase();
+  return ISSUE_TYPE_ROLES.find((role) => {
+    const names = [...ENGLISH_NAMES.issueTypes[role], profile.names?.[`issueTypes.${role}`]].filter(Boolean);
+    return names.some((n) => n.toLowerCase() === wanted);
+  });
+}
+async function refuseRegisterIssues(config2, client, keys2, { action, instead }) {
+  const byProject = /* @__PURE__ */ new Map();
+  for (const key of keys2) {
+    const project = projectOf(key);
+    if (!byProject.has(project)) byProject.set(project, []);
+    byProject.get(project).push(key);
+  }
+  const warnings = [];
+  for (const [project, projectKeys] of byProject) {
+    const { profile, warning } = await guardProfile(config2, client, project);
+    if (warning) warnings.push(warning);
+    if (!profile) continue;
+    const page = await client.searchIssues(config2, {
+      jql: `key in (${projectKeys.join(", ")})`,
+      fields: ["issuetype"],
+      maxResults: projectKeys.length
+    });
+    for (const issue2 of page.issues ?? []) {
+      const role = registerTypeOf(profile, issue2.fields?.issuetype?.id);
+      if (role) {
+        throw new JiraError(`Not changed \u2014 ${issue2.key} is a register ${role}; ${action} would bypass the register rules. Use ${instead} instead.`);
+      }
+    }
+  }
+  return warnings;
+}
+
+// plugins/jira-tools/src/tools/assign-to-epic.mjs
+var MAX_KEYS2 = 20;
+var assign_to_epic_default = {
+  name: "assign_to_epic",
+  config: {
+    title: "Assign issues to epic (WRITE)",
+    description: `Link existing issues to an epic (Agile API). Accepts keys and inclusive ranges ("PROJ-98..111"), max ${MAX_KEYS2} per call. Present the resolved list to the user for confirmation BEFORE calling. Each assigned issue counts against the per-session write budget; all affected projects must have writes enabled.`,
+    inputSchema: {
+      epic_key: external_exports.string().describe('Target epic key, e.g. "PROJ-200"'),
+      keys: external_exports.array(external_exports.string()).min(1).describe('Issue keys and/or ranges to assign, e.g. ["PROJ-101", "PROJ-105..110"]')
+    }
+  },
+  /**
+   * @param {{epic_key: string, keys: string[]}} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run({ epic_key, keys: keys2 }, { config: config2, client }) {
+    const epic = epic_key.trim().toUpperCase();
+    const expanded = expandKeys(keys2);
+    if (expanded.length === 0) {
+      throw new JiraError("Provide at least one issue key (ranges supported: PROJ-98..111).");
+    }
+    if (expanded.length > MAX_KEYS2) {
+      throw new JiraError(`Too many issues at once (${expanded.length}, limit ${MAX_KEYS2}). Split into smaller batches.`);
+    }
+    const warnings = await refuseRegisterIssues(config2, client, expanded, {
+      action: "moving it to an epic with assign_to_epic",
+      instead: INSTEAD.epic
+    });
+    for (let i = 0; i < expanded.length; i++) consumeWriteBudget(config2, "write");
+    await client.addIssuesToEpic(config2, epic, expanded);
+    return [`Linked ${expanded.length} issues to epic ${epic}: ${expanded.join(", ")} \u2014 ${config2.server}/browse/${epic}`, ...warnings].join("\n");
+  }
+};
 
 // plugins/jira-tools/src/tools/create-issue.mjs
 var create_issue_default = {
@@ -22105,6 +22606,13 @@ var create_issue_default = {
     const projectTypes = await loadProjectTypes(config2, client, project);
     const refusal = createRailError(args, { config: config2, project, projectTypes });
     if (refusal) throw new JiraError(`Not created \u2014 ${refusal}`);
+    const property = await readProjectProperty(config2, client, project);
+    const guard = await guardProfile(config2, client, project, property);
+    const resolved = resolveIssueType(config2, project, projectTypes, args.issue_type);
+    const registerType = requestedRegisterType(guard.profile, resolved, args.issue_type);
+    if (registerType) {
+      throw new JiraError(`Not created \u2014 ${registerType}s of the register are created with ${INSTEAD.create}, which keep the register rules.`);
+    }
     if (!args.allow_duplicate) {
       const duplicate = await findDuplicate(config2, client, project, summary, { parent: parentKey });
       if (duplicate) {
@@ -22114,7 +22622,7 @@ var create_issue_default = {
         );
       }
     }
-    const rules = args.assignee ? await loadRulesForWrite(config2, client, project) : { componentRules: [] };
+    const rules = args.assignee ? await loadRulesForWrite(config2, client, project, property) : { componentRules: [] };
     const { fields, ruleComponents } = await buildIssueFields(args, {
       config: config2,
       client,
@@ -22125,7 +22633,7 @@ var create_issue_default = {
     consumeWriteBudget(config2, "create");
     const created = await client.createIssue(config2, fields);
     const ruleNote = ruleComponents.length ? ` \xB7 component ${ruleComponents.join(", ")} added by the project rule` : "";
-    return [`Created ${created.key} \u2014 ${config2.server}/browse/${created.key}${ruleNote}`, rules.warning].filter(Boolean).join("\n");
+    return [`Created ${created.key} \u2014 ${config2.server}/browse/${created.key}${ruleNote}`, rules.warning, guard.warning].filter(Boolean).join("\n");
   }
 };
 
@@ -22165,7 +22673,16 @@ var create_issues_default = {
       const refusal = createRailError(item, { config: config2, project, projectTypes });
       if (refusal) throw new JiraError(`Nothing created \u2014 item ${index + 1} ("${item.summary.trim()}"): ${refusal}`);
     }
-    const rules = items.some((item) => item.assignee) ? await loadRulesForWrite(config2, client, project) : { componentRules: [] };
+    const property = await readProjectProperty(config2, client, project);
+    const guard = await guardProfile(config2, client, project, property);
+    for (const [index, item] of items.entries()) {
+      const resolved = resolveIssueType(config2, project, projectTypes, item.issue_type);
+      const registerType = requestedRegisterType(guard.profile, resolved, item.issue_type);
+      if (registerType) {
+        throw new JiraError(`Nothing created \u2014 item ${index + 1} ("${item.summary.trim()}"): ${registerType}s of the register are created with ${INSTEAD.create}, which keep the register rules.`);
+      }
+    }
+    const rules = items.some((item) => item.assignee) ? await loadRulesForWrite(config2, client, project, property) : { componentRules: [] };
     const seen = /* @__PURE__ */ new Set();
     const payload = [];
     const ruleNotes = [];
@@ -22218,6 +22735,7 @@ var create_issues_default = {
       lines.push(`${failed.size} item(s) failed \u2014 fix and create those again; the created ones are NOT rolled back.`);
     }
     if (rules.warning) lines.push(rules.warning);
+    if (guard.warning) lines.push(guard.warning);
     return lines.join("\n");
   }
 };
@@ -22292,6 +22810,7 @@ var create_sprint_default = {
 };
 
 // plugins/jira-tools/src/tools/link-issues.mjs
+var GUARDED_LINK_ROLES = ["supersedes", "resolves", "concerns_area"];
 var MAX_TARGETS = 20;
 var link_issues_default = {
   name: "link_issues",
@@ -22323,13 +22842,41 @@ var link_issues_default = {
       const names = [...new Set(issueLinkTypes.map((t) => `"${t.name}"`))].join(", ") || "(brak)";
       throw new JiraError(`Unknown link type "${type}". Available: ${names}.`);
     }
+    const warnings = await refuseRegisterLink(config2, client, match, [source, ...targets]);
     for (let i = 0; i < targets.length; i++) consumeWriteBudget(config2, "write");
     for (const target of targets) {
       await client.linkIssues(config2, { type: match.name, from: source, to: target });
     }
-    return `Linked ${source} (${match.name}) to: ${targets.join(", ")} \u2014 ${config2.server}/browse/${source}`;
+    return [`Linked ${source} (${match.name}) to: ${targets.join(", ")} \u2014 ${config2.server}/browse/${source}`, ...warnings].join("\n");
   }
 };
+async function refuseRegisterLink(config2, client, linkType, keys2) {
+  const byProject = /* @__PURE__ */ new Map();
+  for (const key of keys2) {
+    const project = projectOf(key);
+    if (!byProject.has(project)) byProject.set(project, []);
+    byProject.get(project).push(key);
+  }
+  const warnings = [];
+  for (const [project, projectKeys] of byProject) {
+    const { profile, warning } = await guardProfile(config2, client, project);
+    if (warning) warnings.push(warning);
+    const guarded = GUARDED_LINK_ROLES.some((role) => String(profile?.linkTypes?.[role]?.id) === String(linkType.id));
+    if (!guarded) continue;
+    const page = await client.searchIssues(config2, {
+      jql: `key in (${projectKeys.join(", ")})`,
+      fields: ["issuetype"],
+      maxResults: projectKeys.length
+    });
+    const register = (page.issues ?? []).find((issue2) => registerTypeOf(profile, issue2.fields?.issuetype?.id));
+    if (register) {
+      throw new JiraError(
+        `Not linked \u2014 "${linkType.name}" between register issues (${register.key}) carries the register rules. Use ${INSTEAD.link} instead.`
+      );
+    }
+  }
+  return warnings;
+}
 
 // plugins/jira-tools/src/format.mjs
 var SEPARATOR = "\u2500".repeat(60);
@@ -22604,6 +23151,10 @@ var transition_issue_default = {
    */
   async run({ key, transition_name }, { config: config2, client }) {
     const issueKey = key.trim().toUpperCase();
+    const warnings = await refuseRegisterIssues(config2, client, [issueKey], {
+      action: "a plain transition",
+      instead: INSTEAD.transition
+    });
     const { transitions = [] } = await client.listTransitions(config2, issueKey);
     const wanted = transition_name.trim().toLowerCase();
     const match = transitions.find((t) => t.name?.toLowerCase() === wanted);
@@ -22616,7 +23167,7 @@ var transition_issue_default = {
     consumeWriteBudget(config2, "write");
     await client.doTransition(config2, issueKey, match.id);
     const target = match.to?.name ? ` \u2192 status: ${match.to.name}` : "";
-    return `${issueKey}: transitioned to "${match.name}"${target}.`;
+    return [`${issueKey}: transitioned to "${match.name}"${target}.`, ...warnings].join("\n");
   }
 };
 
@@ -22650,6 +23201,10 @@ var update_issue_default = {
   async run(args, { config: config2, client }) {
     const issueKey = args.key.trim().toUpperCase();
     const project = issueKey.split("-")[0];
+    const guardWarnings = await refuseRegisterIssues(config2, client, [issueKey], {
+      action: "a plain field edit",
+      instead: INSTEAD.update
+    });
     const fields = {};
     const changed = [];
     let rulesWarning;
@@ -22716,9 +23271,9 @@ var update_issue_default = {
       changed.push(`epic \u2192 ${epicKey}`);
     }
     if (args.epic_name !== void 0) {
-      const epicName = args.epic_name.trim();
-      fields[await resolveField(config2, client, project, EPIC_NAME_FIELD)] = epicName;
-      changed.push(`epic name \u2192 ${epicName}`);
+      const epicName2 = args.epic_name.trim();
+      fields[await resolveField(config2, client, project, EPIC_NAME_FIELD)] = epicName2;
+      changed.push(`epic name \u2192 ${epicName2}`);
     }
     if (Object.keys(fields).length === 0) {
       throw new JiraError(
@@ -22727,17 +23282,17 @@ var update_issue_default = {
     }
     consumeWriteBudget(config2, "write");
     await client.updateIssue(config2, issueKey, fields);
-    return [`Updated ${issueKey}: ${changed.join(" \xB7 ")} \u2014 ${config2.server}/browse/${issueKey}`, rulesWarning].filter(Boolean).join("\n");
+    return [`Updated ${issueKey}: ${changed.join(" \xB7 ")} \u2014 ${config2.server}/browse/${issueKey}`, rulesWarning, ...guardWarnings].filter(Boolean).join("\n");
   }
 };
 
 // plugins/jira-tools/src/tools/get-issue.mjs
-var MAX_KEYS2 = 20;
+var MAX_KEYS3 = 20;
 var get_issue_default = {
   name: "get_issue",
   config: {
     title: "Get issue detail",
-    description: `Full detail of one or more issues: description, comments (author + date), attachments (names + URLs), components, labels, fixVersions, epic/parent. Accepts single keys and inclusive ranges: "PROJ-98..111" or "PROJ-98..PROJ-111". Max ${MAX_KEYS2} issues per call.`,
+    description: `Full detail of one or more issues: description, comments (author + date), attachments (names + URLs), components, labels, fixVersions, epic/parent. Accepts single keys and inclusive ranges: "PROJ-98..111" or "PROJ-98..PROJ-111". Max ${MAX_KEYS3} issues per call.`,
     inputSchema: {
       key: external_exports.string().optional().describe('Single issue key or range, e.g. "PROJ-42" or "PROJ-98..111"'),
       keys: external_exports.array(external_exports.string()).optional().describe("Multiple keys and/or ranges"),
@@ -22749,13 +23304,13 @@ var get_issue_default = {
    * @param {{config: object, client: object}} ctx
    * @returns {Promise<string>}
    */
-  async run({ key, keys, all_comments }, { config: config2, client }) {
-    const expanded = expandKeys([key, ...keys ?? []].filter(Boolean));
+  async run({ key, keys: keys2, all_comments }, { config: config2, client }) {
+    const expanded = expandKeys([key, ...keys2 ?? []].filter(Boolean));
     if (expanded.length === 0) {
       throw new JiraError('Provide an issue key in "key" or a list in "keys" (ranges supported: PROJ-98..111).');
     }
-    if (expanded.length > MAX_KEYS2) {
-      throw new JiraError(`Too many issues at once (${expanded.length}, limit ${MAX_KEYS2}). Narrow the range or split into several calls.`);
+    if (expanded.length > MAX_KEYS3) {
+      throw new JiraError(`Too many issues at once (${expanded.length}, limit ${MAX_KEYS3}). Narrow the range or split into several calls.`);
     }
     const results = await Promise.allSettled(expanded.map((k) => client.getIssue(config2, k)));
     const issues = [];
@@ -22983,7 +23538,7 @@ var get_project_config_default = {
     const statuses = board ? await collectBoardStatuses(config2, client, board.id) : [];
     const epicField = findCustomField(fields, "Epic Link", ":gh-epic-link");
     const sprintField = findCustomField(fields, "Sprint", ":gh-sprint");
-    const epicNameField = findCustomField(fields, "Epic Name", ":gh-epic-label");
+    const epicNameField2 = findCustomField(fields, "Epic Name", ":gh-epic-label");
     const storyPointsField = fields.find((f) => f.name === "Story Points");
     const issueTypes = proj.issueTypes ?? [];
     const issueTypeRoles = detectIssueTypeRoles(issueTypes);
@@ -22992,7 +23547,7 @@ var get_project_config_default = {
       ...statuses.length ? { statuses } : {},
       ...epicField ? { epicLinkField: epicField.id } : {},
       ...sprintField ? { sprintField: sprintField.id } : {},
-      ...epicNameField ? { epicNameField: epicNameField.id } : {},
+      ...epicNameField2 ? { epicNameField: epicNameField2.id } : {},
       ...storyPointsField ? { storyPointsField: storyPointsField.id } : {},
       components: (proj.components ?? []).map((c) => c.name),
       issueTypes: issueTypes.map((t) => t.name),
@@ -23004,7 +23559,7 @@ var get_project_config_default = {
       statuses.length ? `Statuses (column order): ${statuses.join(" \u2192 ")}` : "Statuses: no column configuration.",
       `Epic Link field: ${epicField ? epicField.id : "not detected"}`,
       `Sprint field: ${sprintField ? sprintField.id : "not detected"}`,
-      `Epic Name field: ${epicNameField ? epicNameField.id : "not detected"}`,
+      `Epic Name field: ${epicNameField2 ? epicNameField2.id : "not detected"}`,
       `Story Points field: ${storyPointsField ? storyPointsField.id : "not detected"}`,
       `Issue types: ${issueTypes.map((t) => t.subtask ? `${t.name} (sub-task)` : t.name).join(", ") || "none"}`,
       "Proposed issue type roles: " + (Object.keys(issueTypeRoles).length ? Object.entries(issueTypeRoles).map(([role, name]) => `${role} \u2192 ${name}`).join(", ") : "none detected") + " \u2014 confirm or complete the epic/story/task/subtask/bug map in /jira-tools:jira-config.",
@@ -23138,10 +23693,10 @@ var set_project_rules_default = {
         `Saving replaces all component rules of ${key}.`
       ].join("\n");
     }
-    const current = await loadProjectRules(config2, client, key);
+    const current = await readPropertyObject(config2, client, key);
     const me = await client.getMyself(config2);
     const value = {
-      ...current.value,
+      ...current,
       componentRules: rules,
       updatedBy: me?.name ?? "?",
       updatedAt: (/* @__PURE__ */ new Date()).toISOString()
@@ -23749,13 +24304,13 @@ ${AI_SIGNATURE}` : AI_SIGNATURE;
 };
 
 // plugins/jira-tools/src/tools/add-tests-to-cycle.mjs
-var MAX_KEYS3 = 50;
+var MAX_KEYS4 = 50;
 var LOOKUP_CHUNK = 10;
 var EXISTING_LIMIT = 2e3;
-async function lookupIssues(config2, client, keys) {
+async function lookupIssues(config2, client, keys2) {
   const found = /* @__PURE__ */ new Map();
-  for (let i = 0; i < keys.length; i += LOOKUP_CHUNK) {
-    const chunk = keys.slice(i, i + LOOKUP_CHUNK);
+  for (let i = 0; i < keys2.length; i += LOOKUP_CHUNK) {
+    const chunk = keys2.slice(i, i + LOOKUP_CHUNK);
     const issues = await Promise.all(chunk.map((key) => client.getIssue(config2, key, { fields: ["issuetype", "summary", "project"] }).catch((err) => err?.status === 404 ? null : Promise.reject(err))));
     chunk.forEach((key, n) => found.set(key, issues[n]));
   }
@@ -23765,7 +24320,7 @@ var add_tests_to_cycle_default = {
   name: "add_tests_to_cycle",
   config: {
     title: "Add tests to a Zephyr cycle (WRITE)",
-    description: `Add up to ${MAX_KEYS3} Zephyr tests (keys or ranges like "PROJ-98..111") to ONE test cycle, optionally into one of its folders (folder ids: list_test_cycles with cycle_id). Each test becomes an UNEXECUTED execution; the returned execution ids are what set_execution_status needs. Nothing is added when a key is unknown, not a Zephyr test, or from another project. Tests already in the cycle (same folder) are skipped. Each added test counts against the per-session write budget.`,
+    description: `Add up to ${MAX_KEYS4} Zephyr tests (keys or ranges like "PROJ-98..111") to ONE test cycle, optionally into one of its folders (folder ids: list_test_cycles with cycle_id). Each test becomes an UNEXECUTED execution; the returned execution ids are what set_execution_status needs. Nothing is added when a key is unknown, not a Zephyr test, or from another project. Tests already in the cycle (same folder) are skipped. Each added test counts against the per-session write budget.`,
     inputSchema: {
       cycle_id: external_exports.number().int().describe("Cycle id (from list_test_cycles or create_test_cycle)"),
       keys: external_exports.array(external_exports.string()).min(1).describe('Test keys or ranges, e.g. ["PROJ-30", "PROJ-41..45"]'),
@@ -23777,10 +24332,10 @@ var add_tests_to_cycle_default = {
    * @param {{config: object, client: object}} ctx
    * @returns {Promise<string>}
    */
-  async run({ cycle_id, keys, folder_id }, { config: config2, client }) {
-    const wanted = expandKeys(keys);
-    if (wanted.length > MAX_KEYS3) {
-      throw new JiraError(`Too many tests (${wanted.length}). Add at most ${MAX_KEYS3} per call.`);
+  async run({ cycle_id, keys: keys2, folder_id }, { config: config2, client }) {
+    const wanted = expandKeys(keys2);
+    if (wanted.length > MAX_KEYS4) {
+      throw new JiraError(`Too many tests (${wanted.length}). Add at most ${MAX_KEYS4} per call.`);
     }
     const cycle = await client.getTestCycle(config2, cycle_id);
     const scope = { projectId: cycle.projectId, versionId: cycle.versionId };
@@ -23878,6 +24433,1637 @@ ${AI_SIGNATURE}` : void 0;
   }
 };
 
+// plugins/jira-tools/src/registry/discovery.mjs
+var MAX_CANDIDATES = 20;
+var TRANSITIONS_FROM = {
+  proposed: { accept: "in_force" },
+  in_force: { supersede: "superseded", supersede_partially: "partially_superseded", revert_accept: "proposed" },
+  superseded: { revert_supersede: "in_force" },
+  partially_superseded: { revert_supersede: "in_force" },
+  open: { resolve: "resolved" },
+  resolved: { reopen: "open" }
+};
+function pick2(items, wanted) {
+  const lower = wanted.map((w) => String(w).toLowerCase());
+  const matches = items.filter((item) => wanted.includes(String(item.id)) || lower.includes(String(item.name).toLowerCase()));
+  return { match: matches.length === 1 ? matches[0] : void 0, matches };
+}
+function candidates(matches, items) {
+  const source = matches.length > 1 ? matches : items;
+  return source.slice(0, MAX_CANDIDATES).map((item) => ({ id: String(item.id), name: String(item.name) }));
+}
+function matchSection(ctx, section, roles, items, fallbackIds = {}) {
+  const out = {};
+  for (const role of roles) {
+    const path = `${section}.${role}`;
+    const override = ctx.names[path];
+    const wanted = override ? [override] : ENGLISH_NAMES[section][role];
+    let { match, matches } = pick2(items, wanted);
+    if (!match && !override && matches.length === 0 && fallbackIds[role]) {
+      ({ match, matches } = pick2(items, fallbackIds[role]));
+    }
+    if (match) out[role] = match;
+    else ctx.unmatched.push({ path, reason: matches.length > 1 ? "several" : "none", candidates: candidates(matches, items) });
+  }
+  return out;
+}
+function createFieldsByType(meta) {
+  const byType = /* @__PURE__ */ new Map();
+  for (const type of meta?.projects?.[0]?.issuetypes ?? []) {
+    const fields = Object.entries(type.fields ?? {}).map(([id, f]) => ({
+      id,
+      name: String(f?.name ?? id),
+      allowedValues: f?.allowedValues ?? []
+    }));
+    byType.set(String(type.id), fields);
+  }
+  return byType;
+}
+async function discoverProfile(config2, client, project, { samples = [], names = {}, stored = null } = {}) {
+  const ctx = { names, unmatched: [] };
+  const notes = [];
+  const discovered = {};
+  if (Object.keys(names).length) discovered.names = { ...names };
+  const proj = await client.getProject(config2, project);
+  const types = (proj?.issueTypes ?? []).map((t) => ({ id: String(t.id), name: String(t.name) }));
+  const typeMatch = matchSection(ctx, "issueTypes", ISSUE_TYPE_ROLES, types);
+  discovered.issueTypes = Object.fromEntries(Object.entries(typeMatch).map(([role, t]) => [role, t.id]));
+  const typeIds = { ...stored?.issueTypes, ...discovered.issueTypes };
+  const perType = await client.getProjectStatuses(config2, project);
+  const statusesOf = (typeRole) => {
+    const entry = (perType ?? []).find((t) => String(t.id) === String(typeIds[typeRole]));
+    return (entry?.statuses ?? []).map((s) => ({ id: String(s.id), name: String(s.name) }));
+  };
+  discovered.statuses = {};
+  for (const typeRole of ISSUE_TYPE_ROLES) {
+    if (!typeIds[typeRole]) continue;
+    const roles = STATUS_ROLES.filter((role) => STATUS_TYPE[role] === typeRole);
+    const fallback = Object.fromEntries(Object.entries(SYSTEM_STATUS_IDS).map(([role, id]) => [role, [id]]));
+    const found = matchSection(ctx, "statuses", roles, statusesOf(typeRole), fallback);
+    for (const [role, s] of Object.entries(found)) discovered.statuses[role] = s.id;
+  }
+  discovered.fields = {};
+  const presentTypeIds = ISSUE_TYPE_ROLES.map((r) => typeIds[r]).filter(Boolean);
+  if (presentTypeIds.length) {
+    const byType = createFieldsByType(await client.getCreateMeta(config2, project, presentTypeIds));
+    for (const typeRole of ISSUE_TYPE_ROLES) {
+      if (!typeIds[typeRole]) continue;
+      const fields = byType.get(String(typeIds[typeRole])) ?? [];
+      const found = matchSection(ctx, "fields", CREATE_FIELDS[typeRole], fields);
+      for (const [role, field] of Object.entries(found)) {
+        discovered.fields[role] = field.id;
+        const optionKey = OPTION_FIELDS[role];
+        if (!optionKey || !field.allowedValues.length) continue;
+        discovered[optionKey] = role === "section" ? field.allowedValues.map((v) => ({ id: String(v.id), value: String(v.value) })) : field.allowedValues.map((v) => String(v.value));
+      }
+    }
+  }
+  const allFields = (await client.listFields(config2)).map((f) => ({ id: String(f.id), name: String(f.name) }));
+  const transitionFields = matchSection(ctx, "fields", TRANSITION_FIELDS, allFields);
+  for (const [role, field] of Object.entries(transitionFields)) discovered.fields[role] = field.id;
+  const { issueLinkTypes = [] } = await client.listIssueLinkTypes(config2);
+  const links = issueLinkTypes.map((t) => ({ ...t, id: String(t.id), name: String(t.name) }));
+  discovered.linkTypes = Object.fromEntries(Object.entries(matchSection(ctx, "linkTypes", LINK_ROLES, links)).map(([role, t]) => [role, { id: t.id, name: t.name, inward: t.inward, outward: t.outward }]));
+  const statusIds = { ...stored?.statuses, ...discovered.statuses };
+  discovered.transitions = {};
+  for (const sample of samples) {
+    const key = sample.trim().toUpperCase();
+    const meta = await client.getIssueEditMeta(config2, key);
+    const typeId = String(meta?.fields?.issuetype?.id ?? "");
+    if (!Object.values(typeIds).includes(typeId)) {
+      throw new JiraError(`${key} is not a register issue (decision or question) of ${project} \u2014 give samples of the register types.`);
+    }
+    const statusId = String(meta?.fields?.status?.id ?? "");
+    const fromStatus = Object.keys(statusIds).find((role) => statusIds[role] === statusId);
+    if (!fromStatus) {
+      notes.push(`${key}: its status "${meta?.fields?.status?.name ?? statusId}" is not a known register status, so nothing was learned from it.`);
+      continue;
+    }
+    const offered = (meta.transitions ?? []).map((t) => ({ id: String(t.id), name: String(t.name), to: String(t.to?.id ?? "") }));
+    for (const [role, targetRole] of Object.entries(TRANSITIONS_FROM[fromStatus])) {
+      const path = `transitions.${role}`;
+      const override = names[path];
+      let found;
+      if (override) {
+        found = pick2(offered, [override]);
+      } else {
+        const byTarget = offered.filter((t) => statusIds[targetRole] && t.to === statusIds[targetRole]);
+        found = byTarget.length === 1 ? { match: byTarget[0], matches: byTarget } : pick2(offered, ENGLISH_NAMES.transitions[role]);
+      }
+      if (found.match) {
+        discovered.transitions[role] = { ...discovered.transitions[role], [fromStatus]: found.match.id };
+      } else {
+        ctx.unmatched.push({
+          path,
+          from: fromStatus,
+          sample: key,
+          reason: found.matches.length > 1 ? "several" : "none",
+          candidates: candidates(found.matches, offered)
+        });
+      }
+    }
+  }
+  return { discovered, unmatched: ctx.unmatched, notes };
+}
+function expectedTransitions() {
+  const out = [];
+  for (const [from, roles] of Object.entries(TRANSITIONS_FROM)) {
+    for (const role of Object.keys(roles)) out.push({ role, from });
+  }
+  return out;
+}
+
+// plugins/jira-tools/src/registry/profile-text.mjs
+var EXPECTED_FIELDS = [...CREATE_FIELDS.decision, ...CREATE_FIELDS.question, ...TRANSITION_FIELDS];
+function missingRoles(profile) {
+  const p = profile ?? {};
+  const missing = [];
+  for (const role of ISSUE_TYPE_ROLES) if (!p.issueTypes?.[role]) missing.push(`issueTypes.${role}`);
+  for (const role of STATUS_ROLES) if (!p.statuses?.[role]) missing.push(`statuses.${role}`);
+  for (const role of FIELD_ROLES.filter((r) => EXPECTED_FIELDS.includes(r))) {
+    if (!p.fields?.[role]) missing.push(`fields.${role}`);
+  }
+  for (const role of LINK_ROLES) if (!p.linkTypes?.[role]) missing.push(`linkTypes.${role}`);
+  for (const { role, from } of expectedTransitions()) {
+    if (!p.transitions?.[role]?.[from]) missing.push(`transitions.${role} from ${from}`);
+  }
+  for (const [role, key] of Object.entries(OPTION_FIELDS)) {
+    if (p.fields?.[role] && !p[key]?.length) missing.push(`${key} (options of ${role})`);
+  }
+  return missing;
+}
+function excludeRegisterClause(profile) {
+  const ids = ISSUE_TYPE_ROLES.map((role) => profile?.issueTypes?.[role]).filter(Boolean);
+  return ids.length ? `issuetype not in (${ids.join(", ")})` : null;
+}
+function idList(map) {
+  const entries = Object.entries(map ?? {});
+  return entries.length ? entries.map(([role, id]) => `${role} ${id}`).join(", ") : "(none)";
+}
+function formatProfile(profile) {
+  const transitions = Object.entries(profile.transitions ?? {}).map(([role, byStatus]) => {
+    const parts = Object.entries(byStatus).map(([from, id]) => `from ${from} ${id}`);
+    return `${role} (${parts.join(", ")})`;
+  });
+  const links = Object.entries(profile.linkTypes ?? {}).map(([role, t]) => `${role} "${t.name}" ${t.id}`);
+  const lines = [
+    `Issue types: ${idList(profile.issueTypes)}`,
+    `Statuses: ${idList(profile.statuses)}`,
+    `Fields: ${idList(profile.fields)}`,
+    `Transitions: ${transitions.length ? transitions.join("; ") : "(none)"}`,
+    `Link types: ${links.length ? links.join(", ") : "(none)"}`
+  ];
+  if (profile.sectionOptions?.length) {
+    lines.push(`Section options (queue order): ${profile.sectionOptions.map((o) => o.value).join(", ")}`);
+  }
+  if (profile.levelOptions?.length) lines.push(`Level options: ${profile.levelOptions.join(", ")}`);
+  if (profile.kindOptions?.length) lines.push(`Kind options: ${profile.kindOptions.join(", ")}`);
+  if (profile.recommendedLevelOptions?.length) {
+    lines.push(`Recommended level options: ${profile.recommendedLevelOptions.join(", ")}`);
+  }
+  const names = Object.entries(profile.names ?? {});
+  if (names.length) lines.push(`Names picked on this instance: ${names.map(([path, n]) => `${path} = "${n}"`).join(", ")}`);
+  return lines;
+}
+function formatUnmatched(unmatched) {
+  return unmatched.map((u) => {
+    const where = u.from ? ` from ${u.from} (sample ${u.sample})` : "";
+    const why = u.reason === "several" ? "several match" : "no match";
+    const list = u.candidates.map((c) => `"${c.name}" (${c.id})`).join(", ") || "(no candidates)";
+    return `- ${u.path}${where}: ${why}. Candidates: ${list}`;
+  });
+}
+
+// plugins/jira-tools/src/tools/get-registry-profile.mjs
+var get_registry_profile_default = {
+  name: "get_registry_profile",
+  config: {
+    title: "Get register profile",
+    description: "Show the register profile of a project: the Jira ids of the decision and question register (issue types, statuses, fields, transitions, link types, Section options), the roles still missing, and a ready JQL clause that leaves register issues out (use it in project-wide searches). The profile is stored in Jira for the whole team. Create or refresh it with /jira-tools:registry-config.",
+    inputSchema: {
+      project: external_exports.string().describe('Project key, e.g. "PROJ"')
+    }
+  },
+  /**
+   * @param {{project: string}} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run({ project }, { config: config2, client }) {
+    const key = project.trim().toUpperCase();
+    const { profile, warning } = await loadRegistryProfile(config2, client, key);
+    if (!profile) {
+      return warning ?? `No register profile in ${key}. Set it up with /jira-tools:registry-config ${key}.`;
+    }
+    const missing = missingRoles(profile);
+    const clause = excludeRegisterClause(profile);
+    return [
+      `Register profile of ${key} (stored in Jira, shared by everyone who works on ${key} with jira-tools):`,
+      ...formatProfile(profile),
+      missing.length ? `Missing: ${missing.join(", ")}` : "Missing: nothing.",
+      ...clause ? [`JQL clause to leave register issues out: ${clause}`] : [],
+      ...profile.updatedBy || profile.updatedAt ? [`Last change: ${profile.updatedBy ?? "?"}, ${profile.updatedAt?.slice(0, 10) ?? "?"}`] : []
+    ].join("\n");
+  }
+};
+
+// plugins/jira-tools/src/tools/set-registry-profile.mjs
+var MAX_SAMPLES = 10;
+var set_registry_profile_default = {
+  name: "set_registry_profile",
+  config: {
+    title: "Set register profile (WRITE)",
+    description: `Discover the Jira ids of a project's decision and question register and merge them into the profile stored in Jira (a role found again replaces the stored one; stored roles not found again stay). Roles it cannot match are listed with the instance's candidate names: pass the user's pick in \`names\` (role path \u2192 name or field id, e.g. {"fields.level": "Decision level"}). Transitions are learned only from sample issues, per their current status \u2014 give samples in the statuses whose transitions are missing. dry_run defaults to true: show the preview, and save with dry_run=false only after the user confirmed it. Saving needs the Administer Projects permission. Use through /jira-tools:registry-config.`,
+    inputSchema: {
+      project: external_exports.string().describe('Project key, e.g. "PROJ"'),
+      samples: external_exports.array(external_exports.string()).max(MAX_SAMPLES).optional().describe('Register issue keys to learn transitions from, e.g. ["PROJ-12", "PROJ-40"]'),
+      names: external_exports.record(external_exports.string(), external_exports.string()).optional().describe(`The user's picks for unmatched roles: role path \u2192 name or id, e.g. {"issueTypes.decision": "ADR"}`),
+      dry_run: external_exports.boolean().optional().describe("Default true: preview only. false = save.")
+    }
+  },
+  /**
+   * @param {{project: string, samples?: string[], names?: Record<string, string>, dry_run?: boolean}} args
+   * @param {{config: object, client: object, refreshRegistry?: () => Promise<boolean>}} ctx
+   * @returns {Promise<string>}
+   */
+  async run({ project, samples = [], names = {}, dry_run = true }, { config: config2, client, refreshRegistry }) {
+    const key = project.trim().toUpperCase();
+    const foreign = samples.map((s) => s.trim().toUpperCase()).filter((s) => !s.startsWith(`${key}-`));
+    if (foreign.length) {
+      throw new JiraError(`Samples must be issues of ${key}: ${foreign.join(", ")}.`);
+    }
+    if (!dry_run) assertWriteBudget(config2, "write", 1);
+    const { profile: stored, warning } = await loadRegistryProfile(config2, client, key);
+    const { discovered, unmatched, notes } = await discoverProfile(config2, client, key, { samples, names, stored });
+    const merged = mergeProfile(stored, discovered);
+    const missing = missingRoles(merged);
+    const report = [
+      ...formatProfile(merged),
+      ...unmatched.length ? ["Not matched (pick one and pass it in `names`):", ...formatUnmatched(unmatched)] : [],
+      ...notes,
+      missing.length ? `Still missing: ${missing.join(", ")}` : "Still missing: nothing.",
+      ...warning ? [`Note: ${warning}`] : []
+    ];
+    if (dry_run) {
+      return [
+        `Preview, nothing saved. The register profile of ${key} would be:`,
+        ...report,
+        "Save with dry_run=false after the user confirmed it."
+      ].join("\n");
+    }
+    const me = await client.getMyself(config2);
+    const profile = { ...merged, updatedBy: me?.name ?? "?", updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+    consumeWriteBudget(config2, "write");
+    try {
+      await saveRegistryProfile(config2, client, key, profile);
+    } catch (err) {
+      if (err instanceof JiraError && err.status === 403) {
+        throw new JiraError(
+          `Not saved \u2014 changing the register profile of ${key} needs the Administer Projects permission. Ask a project admin to save it or to give you the permission.`
+        );
+      }
+      throw err;
+    }
+    await refreshRegistry?.().catch(() => false);
+    return [
+      `Saved the register profile of ${key} in Jira. Everyone who works on ${key} with jira-tools gets it:`,
+      ...report
+    ].join("\n");
+  }
+};
+
+// plugins/jira-tools/src/tools/check-registry-profile.mjs
+var MAX_SAMPLES2 = 10;
+var check_registry_profile_default = {
+  name: "check_registry_profile",
+  config: {
+    title: "Check register profile",
+    description: "Check a project's register profile against its Jira: the stored ids still exist, the create screens offer the fields the register tools set, and \u2014 for each sample issue \u2014 the stored transitions are offered from its status and, in editable statuses, its fields are on the edit screen. Superseded and partially superseded samples are not editable by workflow: only their transitions are checked. Without samples, transitions and edit screens are unverifiable. Never writes.",
+    inputSchema: {
+      project: external_exports.string().describe('Project key, e.g. "PROJ"'),
+      samples: external_exports.array(external_exports.string()).max(MAX_SAMPLES2).optional().describe('Register issue keys to check transitions and edit screens on, e.g. ["PROJ-12"]')
+    }
+  },
+  /**
+   * @param {{project: string, samples?: string[]}} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run({ project, samples = [] }, { config: config2, client }) {
+    const key = project.trim().toUpperCase();
+    const profile = await requireRegistryProfile(config2, client, key);
+    const problems = [];
+    const lines = [];
+    const proj = await client.getProject(config2, key);
+    const typeIds = new Set((proj?.issueTypes ?? []).map((t) => String(t.id)));
+    for (const [role, id] of Object.entries(profile.issueTypes ?? {})) {
+      if (!typeIds.has(String(id))) problems.push(`issue type ${role} (${id}) not found in ${key}`);
+    }
+    const perType = await client.getProjectStatuses(config2, key);
+    const statusIds = new Set((perType ?? []).flatMap((t) => (t.statuses ?? []).map((s) => String(s.id))));
+    for (const [role, id] of Object.entries(profile.statuses ?? {})) {
+      if (!statusIds.has(String(id))) problems.push(`status ${role} (${id}) not used by ${key}`);
+    }
+    const fieldIds = new Set((await client.listFields(config2)).map((f) => String(f.id)));
+    for (const [role, id] of Object.entries(profile.fields ?? {})) {
+      if (!fieldIds.has(String(id))) problems.push(`field ${role} (${id}) not found`);
+    }
+    const { issueLinkTypes = [] } = await client.listIssueLinkTypes(config2);
+    const linkIds = new Set(issueLinkTypes.map((t) => String(t.id)));
+    for (const [role, t] of Object.entries(profile.linkTypes ?? {})) {
+      if (!linkIds.has(String(t.id))) problems.push(`link type ${role} (${t.id}) not found`);
+    }
+    const presentTypes = ISSUE_TYPE_ROLES.filter((role) => profile.issueTypes?.[role]);
+    if (presentTypes.length) {
+      const meta = await client.getCreateMeta(config2, key, presentTypes.map((role) => profile.issueTypes[role]));
+      for (const typeRole of presentTypes) {
+        const type = (meta?.projects?.[0]?.issuetypes ?? []).find((t) => String(t.id) === String(profile.issueTypes[typeRole]));
+        const offered = new Set(Object.keys(type?.fields ?? {}));
+        for (const role of CREATE_FIELDS[typeRole]) {
+          const id = profile.fields?.[role];
+          if (id && !offered.has(id)) problems.push(`field ${role} is not on the ${typeRole} create screen`);
+        }
+      }
+    }
+    if (!samples.length) {
+      lines.push("Transitions and edit screens: unverifiable (no sample issues given).");
+    }
+    for (const sample of samples) {
+      const issueKey = sample.trim().toUpperCase();
+      const meta = await client.getIssueEditMeta(config2, issueKey);
+      const typeId = String(meta?.fields?.issuetype?.id ?? "");
+      const typeRole = ISSUE_TYPE_ROLES.find((role) => String(profile.issueTypes?.[role]) === typeId);
+      if (!issueKey.startsWith(`${key}-`) || !typeRole) {
+        throw new JiraError(`${issueKey} is not a register issue (decision or question) of ${key}.`);
+      }
+      const statusId = String(meta?.fields?.status?.id ?? "");
+      const statusRole = Object.keys(profile.statuses ?? {}).find((role) => String(profile.statuses[role]) === statusId);
+      if (!statusRole || STATUS_TYPE[statusRole] !== typeRole) {
+        problems.push(`${issueKey}: status "${meta?.fields?.status?.name ?? statusId}" is not in the profile`);
+        continue;
+      }
+      const offered = new Set((meta.transitions ?? []).map((t) => String(t.id)));
+      for (const [role, byStatus] of Object.entries(profile.transitions ?? {})) {
+        const id = byStatus?.[statusRole];
+        if (id && !offered.has(String(id))) problems.push(`${issueKey}: transition ${role} (${id}) is not offered from ${statusRole}`);
+      }
+      if (EDITABLE_STATUS_ROLES.includes(statusRole)) {
+        const editable = new Set(Object.keys(meta.editmeta?.fields ?? {}));
+        for (const role of CREATE_FIELDS[typeRole]) {
+          const id = profile.fields?.[role];
+          if (id && !editable.has(id)) problems.push(`${issueKey}: field ${role} is not on the edit screen`);
+        }
+        lines.push(`${issueKey} (${statusRole}): transitions and edit screen checked.`);
+      } else {
+        lines.push(`${issueKey} (${statusRole}): not editable by workflow (expected); transitions checked.`);
+      }
+    }
+    const missing = missingRoles(profile);
+    return [
+      `Register profile check of ${key}:`,
+      ...lines,
+      ...missing.length ? [`Missing roles: ${missing.join(", ")}`] : [],
+      ...problems.length ? [`Problems (${problems.length}):`, ...problems.map((p) => `- ${p}`)] : ["No problems found."]
+    ].join("\n");
+  }
+};
+
+// plugins/jira-tools/src/registry/areas.mjs
+var CLOSEST = 3;
+function editDistance(a, b) {
+  const s = a.toLowerCase();
+  const t = b.toLowerCase();
+  let prev = Array.from({ length: t.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= s.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= t.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (s[i - 1] === t[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[t.length];
+}
+async function epicType(config2, client, project) {
+  const proj = await client.getProject(config2, project);
+  const types = (proj?.issueTypes ?? []).map((t) => ({ id: String(t.id), name: String(t.name), subtask: Boolean(t.subtask) }));
+  const type = resolveIssueType(config2, project, types, "epic");
+  if (!type) throw new JiraError(`Project ${project} has no epic issue type, so it has no areas.`);
+  return type;
+}
+async function epicNameField(config2, client, project) {
+  try {
+    return await resolveField(config2, client, project, EPIC_NAME_FIELD);
+  } catch {
+    return null;
+  }
+}
+function epicName(issue2, nameField) {
+  return String(nameField && issue2.fields?.[nameField] || issue2.fields?.summary || issue2.key);
+}
+async function listEpics(config2, client, project) {
+  const type = await epicType(config2, client, project);
+  const nameField = await epicNameField(config2, client, project);
+  const fields = ["summary", ...nameField ? [nameField] : []];
+  const { issues } = await searchAll(config2, client, `project = ${project} AND issuetype = ${type.id} ORDER BY key ASC`, fields);
+  return issues.map((issue2) => ({ key: issue2.key, name: epicName(issue2, nameField), summary: String(issue2.fields?.summary ?? "") }));
+}
+async function resolveArea(config2, client, project, area) {
+  const text = String(area ?? "").trim();
+  if (!text) throw new JiraError("An area is required: an epic key or its exact name.");
+  if (/^[A-Za-z][A-Za-z0-9_]*-\d+$/.test(text)) {
+    const key = text.toUpperCase();
+    if (projectOf(key) !== project) throw new JiraError(`Area ${key} is not an epic of ${project}.`);
+    const type = await epicType(config2, client, project);
+    const nameField = await epicNameField(config2, client, project);
+    const issue2 = await client.getIssue(config2, key, { fields: ["issuetype", "summary", ...nameField ? [nameField] : []] });
+    if (String(issue2?.fields?.issuetype?.id) !== String(type.id)) {
+      throw new JiraError(`Area ${key} is not an epic (it is a ${issue2?.fields?.issuetype?.name ?? "other issue"}).`);
+    }
+    return { key, name: epicName(issue2, nameField) };
+  }
+  const epics = await listEpics(config2, client, project);
+  const lower = text.toLowerCase();
+  let matches = epics.filter((e) => e.name.toLowerCase() === lower);
+  if (!matches.length) matches = epics.filter((e) => e.summary.toLowerCase() === lower);
+  if (matches.length === 1) return { key: matches[0].key, name: matches[0].name };
+  if (matches.length > 1) {
+    throw new JiraError(`Area "${text}" matches several epics: ${matches.map((e) => `${e.key} ("${e.name}")`).join(", ")}. Give the epic key.`);
+  }
+  const closest = [...epics].sort((a, b) => editDistance(text, a.name) - editDistance(text, b.name)).slice(0, CLOSEST).map((e) => `${e.key} ("${e.name}")`);
+  throw new JiraError(
+    `No epic named "${text}" in ${project}. Closest: ${closest.join(", ") || "none \u2014 the project has no epics"}. Use one of them, or create the epic first with create_issue.`
+  );
+}
+
+// plugins/jira-tools/src/registry/format.mjs
+var STATUS_TEXT = {
+  proposed: "proposed",
+  in_force: "in force",
+  superseded: "superseded",
+  partially_superseded: "partially superseded",
+  open: "open",
+  resolved: "resolved"
+};
+function statusText(view) {
+  return STATUS_TEXT[view.status] ?? view.statusName ?? "?";
+}
+function day2(iso) {
+  return iso ? String(iso).slice(0, 10) : "?";
+}
+function keys(list) {
+  return list.map((i) => i.summary ? `${i.key} (${i.summary})` : i.key).join(", ");
+}
+function formatDecisionLine(d) {
+  const parts = [`${d.key} [${statusText(d)}]`, d.level ?? "?"];
+  if (d.decisionKind) parts.push(d.decisionKind);
+  parts.push(day2(d.date));
+  return `${parts.join(" \xB7 ")} \u2014 ${d.summary}`;
+}
+function formatDecisionFull(d, { server } = {}) {
+  const lines = [
+    `${d.key} \u2014 ${d.summary}`,
+    `Decision \xB7 ${statusText(d)} \xB7 level ${d.level ?? "?"}${d.decisionKind ? ` \xB7 kind ${d.decisionKind}` : ""} \xB7 decided ${day2(d.date)}`
+  ];
+  if (d.areas.length) lines.push(`Areas: ${keys(d.areas)} (main first)`);
+  if (d.concerns.length) lines.push(`Concerns: ${keys(d.concerns)}`);
+  if (d.status === "partially_superseded" && d.stillStands) lines.push(`STILL STANDS: ${d.stillStands}`);
+  if (d.successors.length) lines.push(`Superseded by: ${keys(d.successors)}`);
+  if (d.predecessors.length) lines.push(`Supersedes: ${keys(d.predecessors)}`);
+  if (d.resolves.length) lines.push(`Resolved questions: ${keys(d.resolves)}`);
+  lines.push(`RATIONALE:
+${d.rationale ?? "(none)"}`);
+  if (d.notIncluded) lines.push(`NOT INCLUDED:
+${d.notIncluded}`);
+  if (d.stillStands && d.status !== "partially_superseded") lines.push(`Still stands (old text): ${d.stillStands}`);
+  if (server) lines.push(`${server}/browse/${d.key}`);
+  return lines.join("\n");
+}
+function formatQuestionLine(q) {
+  const parts = [`${q.key} [${q.section ?? "no section"}]`];
+  if (q.waitingDays !== void 0) parts.push(`waiting ${q.waitingDays}d`);
+  parts.push(q.assigneeName ?? q.assignee ?? "Unassigned");
+  return `${parts.join(" \xB7 ")} \u2014 ${q.summary}`;
+}
+function formatQuestionFull(q, { server } = {}) {
+  const lines = [
+    `${q.key} \u2014 ${q.summary}`,
+    `Question \xB7 ${statusText(q)} \xB7 section ${q.section ?? "(none)"} \xB7 handed to ${q.assigneeName ?? q.assignee ?? "nobody"}${q.waitingDays !== void 0 && q.status === "open" ? ` \xB7 waiting ${q.waitingDays}d` : ""}`
+  ];
+  if (q.areas.length) lines.push(`Areas: ${keys(q.areas)} (main first)`);
+  if (q.concerns.length) lines.push(`Concerns: ${keys(q.concerns)}`);
+  lines.push(`CLOSES WHEN:
+${q.closesWhen ?? "(none)"}`);
+  if (q.recommendation) {
+    lines.push(`RECOMMENDATION${q.recommendedLevel ? ` (would be ${q.recommendedLevel})` : ""}:
+${q.recommendation}`);
+  }
+  if (q.context) lines.push(`CONTEXT:
+${q.context}`);
+  if (q.repeats.length) lines.push(`Repeats: ${keys(q.repeats)}`);
+  if (q.status === "resolved") {
+    const by = q.closedBy ? `${q.closedByKind} ${q.closedBy.key}${q.closedBy.summary ? ` (${q.closedBy.summary})` : ""}` : "(unknown)";
+    lines.push(`Closed by: ${by}`);
+    if (q.answer) lines.push(`ANSWER:
+${q.answer}`);
+  }
+  if (server) lines.push(`${server}/browse/${q.key}`);
+  return lines.join("\n");
+}
+function pageNote({ from, shown, total, capped = false }) {
+  const last = from + shown;
+  if (last >= total && !capped) return null;
+  const range = shown ? `${from + 1}\u2013${last}` : "none";
+  return `(showing ${range} of ${total}${capped ? ", capped" : ""} \u2014 raise limit or use offset)`;
+}
+
+// plugins/jira-tools/src/tools/list-decisions.mjs
+var DAY = /^\d{4}-\d{2}-\d{2}$/;
+var list_decisions_default = {
+  name: "list_decisions",
+  config: {
+    title: "List decisions",
+    description: "An index of the register's decisions, newest decision date first: one line per decision (key, status, level, kind, date, thesis). Read a decision whole with get_decision. Narrow it with status (proposed, in_force, superseded, partially_superseded), level, kind, area (epic key or name), concerns (a story key), from and to (YYYY-MM-DD). Before working in an area, prefer how_it_is_now.",
+    inputSchema: {
+      project: external_exports.string().describe('Project key, e.g. "PROJ"'),
+      status: external_exports.enum(["proposed", "in_force", "superseded", "partially_superseded"]).optional(),
+      level: external_exports.string().optional().describe('e.g. "binding" or "implementation"'),
+      kind: external_exports.string().optional().describe('e.g. "business", "technical" or "process"'),
+      area: external_exports.string().optional().describe("Area: epic key or exact epic name"),
+      concerns: external_exports.string().optional().describe("Only decisions concerning this story or task key"),
+      from: external_exports.string().optional().describe("Decided on or after this day, YYYY-MM-DD"),
+      to: external_exports.string().optional().describe("Decided on or before this day, YYYY-MM-DD"),
+      limit: external_exports.number().int().min(1).max(100).optional().describe("Lines per page (default 50, max 100)"),
+      offset: external_exports.number().int().min(0).optional().describe("Decisions to skip (default 0)")
+    }
+  },
+  /**
+   * @param {object} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run(args, { config: config2, client }) {
+    const project = args.project.trim().toUpperCase();
+    const ctx = await registerContext(config2, client, project);
+    const { profile } = ctx;
+    const limit = args.limit ?? 50;
+    const offset = args.offset ?? 0;
+    const where = [`project = ${project}`, `issuetype = ${requireRole(profile, "issueTypes.decision")}`];
+    if (args.status) {
+      if (STATUS_TYPE[args.status] !== "decision") throw new JiraError(`"${args.status}" is not a decision status.`);
+      where.push(`status = ${requireRole(profile, `statuses.${args.status}`)}`);
+    }
+    for (const [arg, role, optionKey] of [["level", "level", "levelOptions"], ["kind", "kind", "kindOptions"]]) {
+      if (!args[arg]) continue;
+      const options = profile[optionKey] ?? [];
+      const value = options.find((o) => o.toLowerCase() === args[arg].trim().toLowerCase());
+      if (options.length && !value) throw new JiraError(`${arg} must be one of: ${options.join(", ")}.`);
+      where.push(`${jqlField(requireRole(profile, `fields.${role}`))} = ${jqlString(value ?? args[arg].trim())}`);
+    }
+    if (args.area) {
+      const area = await resolveArea(config2, client, project, args.area);
+      where.push(areaCondition(ctx, area.key));
+    }
+    if (args.concerns) where.push(concernsCondition(ctx, args.concerns.trim().toUpperCase()));
+    const dateField = profile.fields?.decision_date ? jqlField(profile.fields.decision_date) : null;
+    for (const [arg, op] of [["from", ">="], ["to", "<="]]) {
+      if (!args[arg]) continue;
+      if (!DAY.test(args[arg])) throw new JiraError(`${arg} must be a day as YYYY-MM-DD.`);
+      if (!dateField) throw new JiraError("Field decision_date is not in the register profile \u2014 run /jira-tools:registry-config.");
+      where.push(`${dateField} ${op} ${jqlString(arg === "to" ? `${args[arg]} 23:59` : args[arg])}`);
+    }
+    const order = dateField ? ` ORDER BY ${dateField} DESC, key DESC` : " ORDER BY key DESC";
+    const page = await client.searchIssues(config2, {
+      jql: where.join(" AND ") + order,
+      fields: readFields(ctx),
+      startAt: offset,
+      maxResults: limit
+    });
+    const views = (page.issues ?? []).map((issue2) => mapDecision(issue2, ctx));
+    if (!views.length) return offset ? `No decisions from offset ${offset} (total ${page.total ?? 0}).` : "No decisions match.";
+    const note = pageNote({ from: offset, shown: views.length, total: page.total ?? views.length });
+    return [...views.map(formatDecisionLine), ...note ? [note] : []].join("\n");
+  }
+};
+
+// plugins/jira-tools/src/tools/get-decision.mjs
+var get_decision_default = {
+  name: "get_decision",
+  config: {
+    title: "Get decision",
+    description: "One decision of the register, whole: thesis, status, level, kind, decision date, rationale, what it does not include, its areas (main first), the stories it concerns, what superseded it or what it supersedes, and the questions it resolved. A decision in force is an answer, not a topic: work within it. A partially superseded one is read through its STILL STANDS line.",
+    inputSchema: {
+      key: external_exports.string().describe('Decision key, e.g. "PROJ-120"')
+    }
+  },
+  /**
+   * @param {{key: string}} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run({ key }, { config: config2, client }) {
+    const { views, errors } = await readEntries(config2, client, [key], "decision");
+    if (!views.length) throw new JiraError(errors[0].replace(/^! [^:]+: /, ""));
+    return formatDecisionFull(views[0], { server: config2.server });
+  }
+};
+
+// plugins/jira-tools/src/tools/get-decisions.mjs
+var get_decisions_default = {
+  name: "get_decisions",
+  config: {
+    title: "Get decisions",
+    description: `Many decisions of the register in one call, each whole as get_decision gives it (max ${MAX_KEYS}). A key that is unknown or not a decision is listed as an error next to the decisions found.`,
+    inputSchema: {
+      keys: external_exports.array(external_exports.string()).min(1).max(MAX_KEYS).describe('Decision keys, e.g. ["PROJ-120", "PROJ-311"]')
+    }
+  },
+  /**
+   * @param {{keys: string[]}} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run({ keys: keys2 }, { config: config2, client }) {
+    const { views, errors } = await readEntries(config2, client, keys2, "decision");
+    return [...views.map((v) => formatDecisionFull(v, { server: config2.server })), ...errors.length ? [errors.join("\n")] : []].join("\n\n");
+  }
+};
+
+// plugins/jira-tools/src/tools/open-questions.mjs
+var open_questions_default = {
+  name: "open_questions",
+  config: {
+    title: "Open questions",
+    description: "The queue of the register's open questions: one line per question (key, section, how long it has waited, who it is handed to, the question), ordered by the section order, then the longest waiting first. Read a question whole with get_question. Use it to avoid answering, as if settled, something the project is deliberately holding open. Narrow it with section, area (epic key or name), concerns (a story key) and assignee.",
+    inputSchema: {
+      project: external_exports.string().describe('Project key, e.g. "PROJ"'),
+      section: external_exports.string().optional().describe("One section, as the Section field offers it"),
+      area: external_exports.string().optional().describe("Area: epic key or exact epic name"),
+      concerns: external_exports.string().optional().describe("Only questions concerning this story or task key"),
+      assignee: external_exports.string().optional().describe("Only questions handed to this username"),
+      limit: external_exports.number().int().min(1).max(100).optional().describe("Lines per page (default 50, max 100)"),
+      offset: external_exports.number().int().min(0).optional().describe("Questions to skip (default 0)")
+    }
+  },
+  /**
+   * @param {object} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run(args, { config: config2, client }) {
+    const project = args.project.trim().toUpperCase();
+    const ctx = await registerContext(config2, client, project);
+    const { profile } = ctx;
+    const limit = args.limit ?? 50;
+    const offset = args.offset ?? 0;
+    const where = [
+      `project = ${project}`,
+      `issuetype = ${requireRole(profile, "issueTypes.question")}`,
+      `status = ${requireRole(profile, "statuses.open")}`
+    ];
+    if (args.section) {
+      const options = profile.sectionOptions ?? [];
+      const option = options.find((o) => o.value.toLowerCase() === args.section.trim().toLowerCase());
+      if (!option) throw new JiraError(`Section must be one of: ${options.map((o) => o.value).join(", ") || "(no sections in the profile)"}.`);
+      where.push(`${jqlField(requireRole(profile, "fields.section"))} = ${jqlString(option.value)}`);
+    }
+    if (args.area) {
+      const area = await resolveArea(config2, client, project, args.area);
+      where.push(areaCondition(ctx, area.key));
+    }
+    if (args.concerns) where.push(concernsCondition(ctx, args.concerns.trim().toUpperCase()));
+    if (args.assignee) where.push(`assignee = ${jqlString(args.assignee.trim())}`);
+    const { issues, total } = await searchAll(config2, client, `${where.join(" AND ")} ORDER BY created ASC`, readFields(ctx));
+    const ordered = queueOrder(issues.map((issue2) => mapQuestion(issue2, ctx)), profile.sectionOptions);
+    const page = ordered.slice(offset, offset + limit);
+    if (!page.length) return offset ? `No open questions from offset ${offset} (total ${ordered.length}).` : "No open questions match.";
+    const note = pageNote({ from: offset, shown: page.length, total: Math.max(total, ordered.length), capped: total > LIST_CAP });
+    return [...page.map(formatQuestionLine), ...note ? [note] : []].join("\n");
+  }
+};
+
+// plugins/jira-tools/src/tools/get-question.mjs
+var get_question_default = {
+  name: "get_question",
+  config: {
+    title: "Get question",
+    description: "One question of the register, open or closed: its words, context, what closes it, its section, who it is handed to, the recommendation with the level it would have, and for a closed one the decision (or the newer question) that closed it and the answer. A closed question is settled: read the decision that closed it with get_decision and work within it.",
+    inputSchema: {
+      key: external_exports.string().describe('Question key, e.g. "PROJ-77"')
+    }
+  },
+  /**
+   * @param {{key: string}} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run({ key }, { config: config2, client }) {
+    const { views, errors } = await readEntries(config2, client, [key], "question");
+    if (!views.length) throw new JiraError(errors[0].replace(/^! [^:]+: /, ""));
+    return formatQuestionFull(views[0], { server: config2.server });
+  }
+};
+
+// plugins/jira-tools/src/tools/get-questions.mjs
+var get_questions_default = {
+  name: "get_questions",
+  config: {
+    title: "Get questions",
+    description: `Many questions of the register in one call, each whole as get_question gives it (max ${MAX_KEYS}). A key that is unknown or not a question is listed as an error next to the questions found.`,
+    inputSchema: {
+      keys: external_exports.array(external_exports.string()).min(1).max(MAX_KEYS).describe('Question keys, e.g. ["PROJ-77", "PROJ-80"]')
+    }
+  },
+  /**
+   * @param {{keys: string[]}} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run({ keys: keys2 }, { config: config2, client }) {
+    const { views, errors } = await readEntries(config2, client, keys2, "question");
+    return [...views.map((v) => formatQuestionFull(v, { server: config2.server })), ...errors.length ? [errors.join("\n")] : []].join("\n\n");
+  }
+};
+
+// plugins/jira-tools/src/tools/how-it-is-now.mjs
+var how_it_is_now_default = {
+  name: "how_it_is_now",
+  config: {
+    title: "How it is now in an area",
+    description: `The current state of one area (an epic): the decisions in force, each as its current line \u2014 a partially superseded decision shows what still stands of it. Call it when you enter an area, instead of assembling the state from layers of decisions: a decision in force is an answer, not a topic. include adds "questions" (the area's open questions) and "stories" (its open stories and tasks). Deterministic: no model involved.`,
+    inputSchema: {
+      project: external_exports.string().describe('Project key, e.g. "PROJ"'),
+      area: external_exports.string().describe("Area: epic key or exact epic name"),
+      include: external_exports.array(external_exports.enum(["questions", "stories"])).optional().describe("Extra sections")
+    }
+  },
+  /**
+   * @param {{project: string, area: string, include?: string[]}} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run({ project, area, include = [] }, { config: config2, client }) {
+    const key = project.trim().toUpperCase();
+    const ctx = await registerContext(config2, client, key);
+    const { profile } = ctx;
+    const epic = await resolveArea(config2, client, key, area);
+    const inForce = [requireRole(profile, "statuses.in_force"), profile.statuses?.partially_superseded].filter(Boolean);
+    const dateField = profile.fields?.decision_date ? jqlField(profile.fields.decision_date) : null;
+    const jql = `project = ${key} AND issuetype = ${requireRole(profile, "issueTypes.decision")} AND status in (${inForce.join(", ")}) AND ${areaCondition(ctx, epic.key)}` + (dateField ? ` ORDER BY ${dateField} ASC, key ASC` : " ORDER BY key ASC");
+    const { issues, total } = await searchAll(config2, client, jql, readFields(ctx));
+    const decisions = issues.map((issue2) => mapDecision(issue2, ctx));
+    const lines = [`How it is now in ${epic.name} (${epic.key}):`];
+    if (!decisions.length) lines.push("No decision in force in this area.");
+    for (const d of decisions) {
+      const tags = [d.level ?? "?", ...d.decisionKind ? [d.decisionKind] : []];
+      if (d.status === "partially_superseded") {
+        lines.push(`- ${d.key} (${tags.join(", ")}, partially superseded): ${d.stillStands ?? `(still-stands text missing) ${d.summary}`}`);
+      } else {
+        lines.push(`- ${d.key} (${tags.join(", ")}): ${d.summary}`);
+      }
+    }
+    if (total > LIST_CAP) lines.push(`(showing ${LIST_CAP} of ${total} decisions \u2014 the area is very large)`);
+    if (include.includes("questions")) {
+      const qJql = `project = ${key} AND issuetype = ${requireRole(profile, "issueTypes.question")} AND status = ${requireRole(profile, "statuses.open")} AND ${areaCondition(ctx, epic.key)} ORDER BY created ASC`;
+      const { issues: qIssues } = await searchAll(config2, client, qJql, readFields(ctx));
+      const questions = queueOrder(qIssues.map((issue2) => mapQuestion(issue2, ctx)), profile.sectionOptions);
+      lines.push("", `Open questions (${questions.length}):`, ...questions.length ? questions.map((q) => `- ${formatQuestionLine(q)}`) : ["- none"]);
+    }
+    if (include.includes("stories")) {
+      const registerTypes = new Set(Object.values(profile.issueTypes ?? {}).map(String));
+      const { issues: children } = await client.getEpicIssues(config2, epic.key);
+      const open = children.filter((issue2) => !registerTypes.has(String(issue2.fields?.issuetype?.id)) && issue2.fields?.status?.statusCategory?.key !== "done");
+      lines.push(
+        "",
+        `Open stories and tasks (${open.length}):`,
+        ...open.length ? open.map((i) => `- ${i.key} [${i.fields?.status?.name ?? "?"}] ${i.fields?.issuetype?.name ?? "?"} \u2014 ${i.fields?.summary ?? ""}`) : ["- none"]
+      );
+    }
+    return lines.join("\n");
+  }
+};
+
+// plugins/jira-tools/src/registry/rules.mjs
+var SUMMARY_MAX = 255;
+function refuseFirst(refusals) {
+  const first = refusals.find(Boolean);
+  if (first) throw new JiraError(`Not written \u2014 ${first}`);
+}
+function pickOption(options, value, what) {
+  const wanted = String(value ?? "").trim().toLowerCase();
+  const match = (options ?? []).find((o) => o.toLowerCase() === wanted);
+  if (match) return match;
+  if (!options?.length) return String(value).trim();
+  throw new JiraError(`Not written \u2014 ${what} must be one of: ${options.join(", ")}.`);
+}
+function pickSection(options, value) {
+  const wanted = String(value ?? "").trim().toLowerCase();
+  const match = (options ?? []).find((o) => o.value.toLowerCase() === wanted);
+  if (match) return match;
+  throw new JiraError(
+    `Not written \u2014 section must be one of: ${(options ?? []).map((o) => o.value).join(", ") || "(no sections in the register profile \u2014 run /jira-tools:registry-config)"}.`
+  );
+}
+function summaryRefusal(text, what) {
+  const t = String(text ?? "").trim();
+  if (!t) return `${what} is empty.`;
+  if (t.length > SUMMARY_MAX) {
+    return `${what} has ${t.length} characters, more than Jira's ${SUMMARY_MAX}. Say it in one sentence; the reasoning goes elsewhere.`;
+  }
+  return null;
+}
+function cleanKeys(keys2) {
+  return [...new Set(keys2.filter(Boolean).map((k) => String(k).trim().toUpperCase()))];
+}
+async function loadReferenced(config2, client, project, keys2) {
+  const wanted = cleanKeys(keys2);
+  if (!wanted.length) return /* @__PURE__ */ new Map();
+  const foreign = wanted.filter((k) => projectOf(k) !== project);
+  if (foreign.length) throw new JiraError(`Not written \u2014 every key must be in ${project}: ${foreign.join(", ")}.`);
+  const page = await client.searchIssues(config2, {
+    jql: `key in (${wanted.join(", ")})`,
+    fields: ["summary", "status", "issuetype", "issuelinks", "parent", "created"],
+    maxResults: wanted.length
+  });
+  const found = new Map((page.issues ?? []).map((issue2) => [issue2.key, issue2]));
+  const missing = wanted.filter((k) => !found.has(k));
+  if (missing.length) throw new JiraError(`Not written \u2014 not found: ${missing.join(", ")}.`);
+  return found;
+}
+function decisionInForceRefusal(issue2, profile, what) {
+  const { type, status } = rolesOf(issue2, profile);
+  if (type !== "decision") return `${what} must name a decision; ${issue2.key} is a ${issue2.fields?.issuetype?.name ?? "other issue"}.`;
+  if (status !== "in_force") return `${what} must name a decision in force; ${issue2.key} is ${issue2.fields?.status?.name ?? status ?? "in another status"}.`;
+  const successor = registerLinks(issue2, profile).find((l) => l.role === "supersedes" && l.direction === "from");
+  if (successor) return `${issue2.key} is already superseded by ${successor.other.key}.`;
+  return null;
+}
+function openQuestionRefusal(issue2, profile, what) {
+  const { type, status } = rolesOf(issue2, profile);
+  if (type !== "question") return `${what} must name a question; ${issue2.key} is a ${issue2.fields?.issuetype?.name ?? "other issue"}.`;
+  if (status !== "open") return `${what} must name an open question; ${issue2.key} is ${issue2.fields?.status?.name ?? status ?? "closed"}.`;
+  return null;
+}
+async function concernTargets(config2, client, project, profile, keys2, referenced) {
+  if (!keys2.length) return [];
+  const proj = await client.getProject(config2, project);
+  const types = (proj?.issueTypes ?? []).map((t) => ({ id: String(t.id), name: String(t.name), subtask: Boolean(t.subtask) }));
+  const epic = resolveIssueType(config2, project, types, "epic");
+  const out = [];
+  for (const key of cleanKeys(keys2)) {
+    const issue2 = referenced.get(key);
+    if (rolesOf(issue2, profile).type) throw new JiraError(`Not written \u2014 concerns must name stories or tasks; ${key} is a register issue.`);
+    if (epic && String(issue2.fields?.issuetype?.id) === String(epic.id)) {
+      throw new JiraError(`Not written \u2014 concerns must name stories or tasks; ${key} is an epic (give it as an area).`);
+    }
+    const target = issue2.fields?.issuetype?.subtask && issue2.fields?.parent?.key ? issue2.fields.parent.key : key;
+    if (!out.includes(target)) out.push(target);
+  }
+  return out;
+}
+async function findRegisterDuplicate(config2, client, project, typeId, statusIds, summary) {
+  const operand = jqlTextOperand(summary);
+  if (!operand || !statusIds.length) return null;
+  const jql = `project = ${project} AND issuetype = ${typeId} AND status in (${statusIds.join(", ")}) AND summary ~ ${jqlString(operand)}`;
+  const page = await client.searchIssues(config2, { jql, fields: ["summary", "status"], maxResults: 20 });
+  const wanted = normalizeSummary(summary);
+  return (page.issues ?? []).find((issue2) => normalizeSummary(issue2.fields?.summary) === wanted) ?? null;
+}
+function duplicateRefusal(duplicate) {
+  if (!duplicate) return null;
+  return `${duplicate.key} already says this (\u201E${duplicate.fields?.summary}", ${duplicate.fields?.status?.name ?? "?"}). If the user confirmed a second entry, call again with allow_duplicate=true.`;
+}
+function editableDecisionRefusal(view) {
+  if (["proposed", "in_force"].includes(view.status)) return null;
+  return `${view.key} is ${view.statusName ?? view.status ?? "in another status"}: only a proposed or in-force decision can be changed (the workflow keeps superseded ones as they are).`;
+}
+
+// plugins/jira-tools/src/registry/write.mjs
+var NEW = "NEW";
+function jiraDateTime(date3) {
+  const pad = (n, w = 2) => String(Math.abs(n)).padStart(w, "0");
+  const offset = -date3.getTimezoneOffset();
+  const sign = offset >= 0 ? "+" : "-";
+  return `${date3.getFullYear()}-${pad(date3.getMonth() + 1)}-${pad(date3.getDate())}T${pad(date3.getHours())}:${pad(date3.getMinutes())}:${pad(date3.getSeconds())}.${pad(date3.getMilliseconds(), 3)}${sign}${pad(Math.trunc(offset / 60))}${pad(offset % 60)}`;
+}
+function substitute(value, key) {
+  if (typeof value === "string") return value.replaceAll(`{${NEW}}`, key);
+  if (Array.isArray(value)) return value.map((v) => substitute(v, key));
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, substitute(v, key)]));
+  return value;
+}
+function formatPlan(ops) {
+  return [
+    "DRY RUN \u2014 nothing written. Planned:",
+    ...ops.map((op, i) => `${i + 1}. ${op.text}`),
+    "Call again with dry_run: false to write, after the user confirmed this plan."
+  ].join("\n");
+}
+function operationRefusal(op, meta, key) {
+  const status = meta?.fields?.status?.name ?? "its current status";
+  if (op.kind === "transition") {
+    const transition = (meta?.transitions ?? []).find((t) => String(t.id) === String(op.id));
+    if (!transition) return `${key}: transition ${op.role} is not offered from ${status}.`;
+    const screen = Object.keys(transition.fields ?? {});
+    const missing = Object.keys(op.fields ?? {}).filter((id) => !screen.includes(id));
+    if (missing.length) return `${key}: the ${op.role} screen has no field ${missing.join(", ")}.`;
+  }
+  if (op.kind === "update") {
+    const editable = Object.keys(meta?.editmeta?.fields ?? {});
+    const missing = Object.keys(op.fields ?? {}).filter((id) => !editable.includes(id));
+    if (missing.length) return `${key}: field ${missing.join(", ")} cannot be edited in ${status}.`;
+  }
+  return null;
+}
+function sameValue(sent, got, isDate = false) {
+  const empty = (v) => v === null || v === void 0 || v === "";
+  if (empty(sent)) return empty(got);
+  if (empty(got)) return false;
+  if (typeof sent === "object") {
+    if (["value", "id", "name", "key"].some((k) => k in sent && empty(sent[k]))) return empty(got) || empty(got?.name ?? got?.value ?? got?.id);
+    if ("value" in sent) return String(got?.value ?? "").toLowerCase() === String(sent.value).toLowerCase();
+    if ("id" in sent) return String(got?.id ?? "") === String(sent.id);
+    if ("name" in sent) return String(got?.name ?? "") === String(sent.name);
+    if ("key" in sent) return String(got?.key ?? got) === String(sent.key);
+    return true;
+  }
+  if (isDate) {
+    const a = Date.parse(sent);
+    const b = Date.parse(got);
+    return !Number.isNaN(a) && a === b;
+  }
+  const norm = (v) => String(typeof v === "object" ? v.key ?? v.value ?? v.name ?? "" : v).replaceAll("\r\n", "\n").trim();
+  return norm(sent) === norm(got);
+}
+var NOT_COMPARED = /* @__PURE__ */ new Set(["project", "issuetype", "labels"]);
+async function runPlan(config2, client, ctx, ops) {
+  const transitioned = /* @__PURE__ */ new Set();
+  const metaCache = /* @__PURE__ */ new Map();
+  const deferred = /* @__PURE__ */ new Set();
+  for (const op of ops) {
+    if (op.kind === "transition" || op.kind === "update") {
+      if (op.issue === NEW || transitioned.has(op.issue)) {
+        deferred.add(op);
+      } else {
+        if (!metaCache.has(op.issue)) metaCache.set(op.issue, await client.getIssueEditMeta(config2, op.issue));
+        const refusal = operationRefusal(op, metaCache.get(op.issue), op.issue);
+        if (refusal) throw new JiraError(`Not written \u2014 ${refusal}`);
+      }
+      if (op.kind === "transition") transitioned.add(op.issue);
+    }
+  }
+  const creates = ops.filter((op) => op.kind === "create").length;
+  if (creates) assertWriteBudget(config2, "create", creates);
+  assertWriteBudget(config2, "write", ops.length);
+  let newKey;
+  const keyOf = (ref) => ref === NEW ? newKey : ref;
+  const done = [];
+  const failures = [];
+  let stoppedAt = ops.length;
+  for (const [index, op] of ops.entries()) {
+    const issue2 = keyOf(op.issue);
+    try {
+      if (deferred.has(op)) {
+        const refusal = operationRefusal(op, await client.getIssueEditMeta(config2, issue2), issue2);
+        if (refusal) throw new JiraError(refusal);
+      }
+      consumeWriteBudget(config2, op.kind === "create" ? "create" : "write");
+      if (op.kind === "create") {
+        const created = await client.createIssue(config2, op.fields);
+        newKey = created.key;
+      } else if (op.kind === "transition") {
+        const fields = substitute(op.fields ?? {}, newKey);
+        await client.doTransition(config2, issue2, op.id, Object.keys(fields).length ? { fields } : {});
+      } else if (op.kind === "link") {
+        await client.linkIssues(config2, { type: op.typeName, from: keyOf(op.from), to: keyOf(op.to) });
+      } else if (op.kind === "update") {
+        await client.updateIssue(config2, issue2, substitute(op.fields, newKey));
+      } else if (op.kind === "deleteLink") {
+        await client.deleteIssueLink(config2, op.linkId);
+      }
+      done.push(op);
+    } catch (err) {
+      failures.push(`step ${index + 1} (${substitute(op.text, newKey ?? NEW)}): ${err?.message ?? err}`);
+      stoppedAt = index + 1;
+      break;
+    }
+  }
+  const notDone = ops.slice(stoppedAt);
+  return { newKey, done, notDone, failures, differences: await verify(config2, client, ctx, done, keyOf) };
+}
+async function verify(config2, client, ctx, done, keyOf) {
+  const expected = /* @__PURE__ */ new Map();
+  const expect = (key) => {
+    if (!expected.has(key)) expected.set(key, { fields: {}, links: [], noLinks: [], status: void 0 });
+    return expected.get(key);
+  };
+  for (const op of done) {
+    if (op.kind === "create") {
+      const e = expect(keyOf(NEW));
+      for (const [id, value] of Object.entries(op.fields)) if (!NOT_COMPARED.has(id)) e.fields[id] = value;
+      if (op.status) e.status = op.status;
+    } else if (op.kind === "transition") {
+      const e = expect(keyOf(op.issue));
+      e.status = op.to;
+      for (const [id, value] of Object.entries(op.fields ?? {})) e.fields[id] = substitute(value, keyOf(NEW));
+    } else if (op.kind === "update") {
+      Object.assign(expect(keyOf(op.issue)).fields, substitute(op.fields, keyOf(NEW)));
+    } else if (op.kind === "link") {
+      expect(keyOf(op.from)).links.push({ role: op.role, to: keyOf(op.to) });
+    } else if (op.kind === "deleteLink") {
+      expect(keyOf(op.issue)).noLinks.push(String(op.linkId));
+    }
+  }
+  const dateField = ctx.profile.fields?.decision_date;
+  const differences = [];
+  for (const [key, e] of expected) {
+    let issue2;
+    try {
+      issue2 = await client.getIssue(config2, key, { fields: readFields(ctx) });
+    } catch (err) {
+      differences.push(`${key}: could not be read back (${err?.message ?? err})`);
+      continue;
+    }
+    for (const [id, sent] of Object.entries(e.fields)) {
+      if (!sameValue(sent, issue2.fields?.[id], id === dateField)) differences.push(`${key}: field ${id} does not hold what was sent`);
+    }
+    const links = registerLinks(issue2, ctx.profile);
+    for (const l of e.links) {
+      if (!links.some((x) => x.role === l.role && x.direction === "to" && x.other.key === l.to)) {
+        differences.push(`${key}: link ${l.role} \u2192 ${l.to} not found`);
+      }
+    }
+    for (const id of e.noLinks) {
+      if ((issue2.fields?.issuelinks ?? []).some((x) => String(x.id) === id)) differences.push(`${key}: link ${id} still there`);
+    }
+    if (e.status && rolesOf(issue2, ctx.profile).status !== e.status) {
+      differences.push(`${key}: status is ${issue2.fields?.status?.name ?? "?"}, expected ${e.status.replaceAll("_", " ")}`);
+    }
+  }
+  return differences;
+}
+function formatResult(result, { server, title }) {
+  const sub = (text) => substitute(text, result.newKey ?? NEW);
+  const lines = [result.failures.length ? `${title} \u2014 stopped after a failure.` : `${title} \u2014 done.`];
+  if (result.newKey) lines.push(`${result.newKey} \u2014 ${server}/browse/${result.newKey}`);
+  for (const op of result.done) lines.push(`ok: ${sub(op.text)}`);
+  for (const failure of result.failures) lines.push(`FAILED: ${failure}`);
+  for (const op of result.notDone) lines.push(`not done: ${sub(op.text)}`);
+  lines.push(result.differences.length ? `Read-back differences (${result.differences.length}):
+${result.differences.map((d) => `- ${d}`).join("\n")}` : "Read back: everything as written.");
+  if (result.failures.length) lines.push("Nothing was rolled back. Finish or correct the rest with the register tools.");
+  return lines.join("\n");
+}
+function transitionOp(profile, issue2, role, from, fieldsByRole = {}) {
+  const to = TRANSITIONS_FROM[from]?.[role];
+  if (!to) throw new JiraError(`Transition ${role} does not start from ${from}.`);
+  const fields = Object.fromEntries(Object.entries(fieldsByRole).map(([fieldRole, value]) => [requireRole(profile, `fields.${fieldRole}`), value]));
+  const extra = Object.keys(fieldsByRole).length ? ` with ${Object.keys(fieldsByRole).join(", ").replaceAll("_", " ")}` : "";
+  return {
+    kind: "transition",
+    issue: issue2,
+    role,
+    from,
+    to,
+    id: requireRole(profile, `transitions.${role}`, from),
+    fields,
+    text: `${issue2 === NEW ? `{${NEW}}` : issue2}: ${role.replaceAll("_", " ")} \u2192 ${to.replaceAll("_", " ")}${extra}`
+  };
+}
+function linkOp(profile, role, from, to) {
+  const type = requireRole(profile, `linkTypes.${role}`);
+  const name = (ref) => ref === NEW ? `{${NEW}}` : ref;
+  return {
+    kind: "link",
+    role,
+    typeName: type.name,
+    typeId: type.id,
+    from,
+    to,
+    text: `link ${name(from)} ${type.outward ?? role.replaceAll("_", " ")} ${name(to)}`
+  };
+}
+
+// plugins/jira-tools/src/tools/add-decision.mjs
+var add_decision_default = {
+  name: "add_decision",
+  config: {
+    title: "Add decision (WRITE)",
+    description: "Record something that has been settled as a decision of the register, in force at once. Give the thesis in one sentence and the reason \u2014 a decision with no reason is refused: what you have is an open question, so use add_question. Give its level: binding (product or architecture, holds for future work) or implementation (a detail of one story, which must be named in concerns). You propose the level and the kind \u2014 say which you chose and why in your reply. Give the area (epic key or name) it belongs to. A change of mind is a new decision: overturns supersedes an older decision in full; refines supersedes it in part and needs still_stands \u2014 what of it still holds. answers closes an open question with this decision. A decision in force is an answer, not a topic: read how_it_is_now for the area first. dry_run defaults to true: show the plan, and write with dry_run=false only after the user confirmed it.",
+    inputSchema: {
+      project: external_exports.string().describe('Project key, e.g. "PROJ"'),
+      thesis: external_exports.string().describe("What was settled, in one sentence (max 255 characters)"),
+      rationale: external_exports.string().describe("Why this way and not otherwise. Refused when empty"),
+      level: external_exports.string().describe("binding or implementation"),
+      area: external_exports.string().describe("Main area: epic key or exact epic name"),
+      areas: external_exports.array(external_exports.string()).optional().describe("Further areas (epic keys or names)"),
+      kind: external_exports.string().optional().describe("Optional: business, technical or process. Leave it out when unsure"),
+      concerns: external_exports.array(external_exports.string()).optional().describe("Story or task keys it concerns (a sub-task counts as its parent)"),
+      not_included: external_exports.string().optional().describe("What it deliberately does not settle"),
+      overturns: external_exports.string().optional().describe("Key of the decision in force this one replaces in full"),
+      refines: external_exports.string().optional().describe("Key of the decision in force this one replaces in part"),
+      still_stands: external_exports.string().optional().describe("With refines: what still holds of that decision, readable on its own"),
+      answers: external_exports.string().optional().describe("Key of the open question this decision answers (closes it)"),
+      allow_duplicate: external_exports.boolean().optional().describe("true only after the user confirmed a second decision with the same thesis"),
+      dry_run: external_exports.boolean().optional().describe("Default true: show the plan only. false = write.")
+    }
+  },
+  /**
+   * @param {object} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run(args, { config: config2, client }) {
+    const project = args.project.trim().toUpperCase();
+    const thesis = String(args.thesis ?? "").trim();
+    const overturns = args.overturns?.trim().toUpperCase();
+    const refines = args.refines?.trim().toUpperCase();
+    const answers = args.answers?.trim().toUpperCase();
+    const concerns = cleanKeys(args.concerns ?? []);
+    refuseFirst([
+      String(args.rationale ?? "").trim() ? null : "a decision needs its reason. With no reason, what you have is an open question \u2014 use add_question.",
+      summaryRefusal(thesis, "The thesis"),
+      overturns && refines ? "give overturns or refines, not both." : null,
+      refines && !String(args.still_stands ?? "").trim() ? "refines needs still_stands: what of the older decision still holds." : null
+    ]);
+    const ctx = await registerContext(config2, client, project);
+    const { profile } = ctx;
+    const level = pickOption(profile.levelOptions, args.level, "level");
+    const kind = args.kind ? pickOption(profile.kindOptions, args.kind, "kind") : void 0;
+    refuseFirst([level.toLowerCase() === "implementation" && !concerns.length ? "an implementation decision belongs to one story: name it in concerns." : null]);
+    const main = await resolveArea(config2, client, project, args.area);
+    const extra = [];
+    for (const a of args.areas ?? []) {
+      const resolved = await resolveArea(config2, client, project, a);
+      if (resolved.key !== main.key && !extra.some((e) => e.key === resolved.key)) extra.push(resolved);
+    }
+    const referenced = await loadReferenced(config2, client, project, [...concerns, overturns, refines, answers]);
+    refuseFirst([
+      overturns ? decisionInForceRefusal(referenced.get(overturns), profile, "overturns") : null,
+      refines ? decisionInForceRefusal(referenced.get(refines), profile, "refines") : null,
+      answers ? openQuestionRefusal(referenced.get(answers), profile, "answers") : null
+    ]);
+    const targets = await concernTargets(config2, client, project, profile, concerns, referenced);
+    const typeId = requireRole(profile, "issueTypes.decision");
+    if (!args.allow_duplicate) {
+      const statuses = [profile.statuses?.proposed, profile.statuses?.in_force].filter(Boolean);
+      refuseFirst([duplicateRefusal(await findRegisterDuplicate(config2, client, project, typeId, statuses, thesis))]);
+    }
+    const fields = {
+      project: { key: project },
+      issuetype: { id: typeId },
+      summary: thesis,
+      [requireRole(profile, "fields.level")]: { value: level },
+      [requireRole(profile, "fields.rationale")]: markdownToWiki(args.rationale.trim()),
+      [requireRole(profile, "fields.decision_date")]: jiraDateTime(/* @__PURE__ */ new Date()),
+      [ctx.epicField]: main.key,
+      labels: ["ai-generated"]
+    };
+    if (kind) fields[requireRole(profile, "fields.kind")] = { value: kind };
+    if (args.not_included?.trim()) fields[requireRole(profile, "fields.not_included")] = markdownToWiki(args.not_included.trim());
+    const ops = [
+      { kind: "create", issue: NEW, fields, text: `Create decision "${thesis}" (${level}${kind ? `, ${kind}` : ""}, area ${main.key})` },
+      transitionOp(profile, NEW, "accept", "proposed"),
+      ...targets.map((key) => linkOp(profile, "concerns", NEW, key)),
+      ...extra.map((a) => linkOp(profile, "concerns_area", NEW, a.key))
+    ];
+    if (overturns) ops.push(linkOp(profile, "supersedes", NEW, overturns), transitionOp(profile, overturns, "supersede", "in_force"));
+    if (refines) {
+      ops.push(
+        linkOp(profile, "supersedes", NEW, refines),
+        transitionOp(profile, refines, "supersede_partially", "in_force", { still_stands: args.still_stands.trim() })
+      );
+    }
+    if (answers) {
+      ops.push(linkOp(profile, "resolves", NEW, answers), transitionOp(profile, answers, "resolve", "open", { answer: thesis }));
+    }
+    if (args.dry_run !== false) return formatPlan(ops);
+    const result = await runPlan(config2, client, ctx, ops);
+    return formatResult(result, { server: config2.server, title: "Decision recorded" });
+  }
+};
+
+// plugins/jira-tools/src/tools/add-question.mjs
+var add_question_default = {
+  name: "add_question",
+  config: {
+    title: "Add question (WRITE)",
+    description: "Record something that is not settled yet as an open question of the register. It needs what would close it \u2014 a measurement, a check, a specific step or whose decision \u2014 because a question with no closing condition is procrastination with a number. Use this when a decision was refused for having no reason: that is what it actually was. section says how urgent it is or how it gets settled (one of the Section options), not what it is about; the area is the epic it is about. assignee is who it is handed to for a decision; recommendation is your recommended answer, with the level that decision would have. overturns: this question repeats an older open one and closes it. dry_run defaults to true: show the plan, and write with dry_run=false only after the user confirmed it.",
+    inputSchema: {
+      project: external_exports.string().describe('Project key, e.g. "PROJ"'),
+      question: external_exports.string().describe("The question itself, in one sentence (max 255 characters)"),
+      closes_when: external_exports.string().describe("What will close it. Refused when empty"),
+      section: external_exports.string().describe("Queue section, one of the Section options"),
+      area: external_exports.string().describe("Main area: epic key or exact epic name"),
+      areas: external_exports.array(external_exports.string()).optional().describe("Further areas (epic keys or names)"),
+      concerns: external_exports.array(external_exports.string()).optional().describe("Story or task keys it concerns or blocks"),
+      context: external_exports.string().optional().describe("Background, written to the description"),
+      assignee: external_exports.string().optional().describe("Username it is handed to for a decision"),
+      recommendation: external_exports.string().optional().describe("Your recommended answer"),
+      recommended_level: external_exports.string().optional().describe("With a recommendation: binding or implementation"),
+      overturns: external_exports.string().optional().describe("Key of an older open question this one repeats and closes"),
+      allow_duplicate: external_exports.boolean().optional().describe("true only after the user confirmed a second question with the same words"),
+      dry_run: external_exports.boolean().optional().describe("Default true: show the plan only. false = write.")
+    }
+  },
+  /**
+   * @param {object} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run(args, { config: config2, client }) {
+    const project = args.project.trim().toUpperCase();
+    const text = String(args.question ?? "").trim();
+    const overturns = args.overturns?.trim().toUpperCase();
+    const concerns = cleanKeys(args.concerns ?? []);
+    const recommendation = args.recommendation?.trim();
+    refuseFirst([
+      summaryRefusal(text, "The question"),
+      String(args.closes_when ?? "").trim() ? null : "a question needs what will close it (closes_when).",
+      args.recommended_level && !recommendation ? "recommended_level needs a recommendation." : null
+    ]);
+    const ctx = await registerContext(config2, client, project);
+    const { profile } = ctx;
+    const section = pickSection(profile.sectionOptions, args.section);
+    const recommendedLevel = args.recommended_level ? pickOption(profile.recommendedLevelOptions, args.recommended_level, "recommended_level") : void 0;
+    const main = await resolveArea(config2, client, project, args.area);
+    const extra = [];
+    for (const a of args.areas ?? []) {
+      const resolved = await resolveArea(config2, client, project, a);
+      if (resolved.key !== main.key && !extra.some((e) => e.key === resolved.key)) extra.push(resolved);
+    }
+    const referenced = await loadReferenced(config2, client, project, [...concerns, overturns]);
+    refuseFirst([overturns ? openQuestionRefusal(referenced.get(overturns), profile, "overturns") : null]);
+    const targets = await concernTargets(config2, client, project, profile, concerns, referenced);
+    const typeId = requireRole(profile, "issueTypes.question");
+    if (!args.allow_duplicate) {
+      const statuses = [profile.statuses?.open].filter(Boolean);
+      refuseFirst([duplicateRefusal(await findRegisterDuplicate(config2, client, project, typeId, statuses, text))]);
+    }
+    const fields = {
+      project: { key: project },
+      issuetype: { id: typeId },
+      summary: text,
+      [requireRole(profile, "fields.closes_when")]: args.closes_when.trim(),
+      [requireRole(profile, "fields.section")]: { id: section.id },
+      [ctx.epicField]: main.key,
+      labels: ["ai-generated"]
+    };
+    if (args.context?.trim()) fields.description = markdownToWiki(args.context.trim());
+    if (args.assignee?.trim()) fields.assignee = { name: args.assignee.trim() };
+    if (recommendation) fields[requireRole(profile, "fields.recommendation")] = recommendation;
+    if (recommendedLevel) fields[requireRole(profile, "fields.recommended_level")] = { value: recommendedLevel };
+    const ops = [
+      { kind: "create", issue: NEW, fields, text: `Create question "${text}" (section ${section.value}, area ${main.key})` },
+      ...targets.map((key) => linkOp(profile, "concerns", NEW, key)),
+      ...extra.map((a) => linkOp(profile, "concerns_area", NEW, a.key))
+    ];
+    if (overturns) {
+      ops.push(
+        linkOp(profile, "supersedes", NEW, overturns),
+        transitionOp(profile, overturns, "resolve", "open", { answer: `Repeated by {${NEW}}.` })
+      );
+    }
+    if (args.dry_run !== false) return formatPlan(ops);
+    const result = await runPlan(config2, client, ctx, ops);
+    return formatResult(result, { server: config2.server, title: "Question recorded" });
+  }
+};
+
+// plugins/jira-tools/src/tools/close-question.mjs
+var close_question_default = {
+  name: "close_question",
+  config: {
+    title: "Close question (WRITE)",
+    description: "Close an open question with a decision of the register that already stands and answers it \u2014 for a question answered before it was asked, so no second decision is written. Call it only after the user agreed that this decision answers this question. The decision must be in force or partially superseded. answer defaults to the decision's thesis. To record a NEW decision that answers a question, use add_decision with answers instead. dry_run defaults to true: show the plan, and write with dry_run=false only after the user confirmed it.",
+    inputSchema: {
+      key: external_exports.string().describe('The open question, e.g. "PROJ-77"'),
+      decision: external_exports.string().describe('The decision that answers it, e.g. "PROJ-120"'),
+      answer: external_exports.string().optional().describe("The answer text (default: the decision's thesis)"),
+      dry_run: external_exports.boolean().optional().describe("Default true: show the plan only. false = write.")
+    }
+  },
+  /**
+   * @param {{key: string, decision: string, answer?: string, dry_run?: boolean}} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run(args, { config: config2, client }) {
+    const key = args.key.trim().toUpperCase();
+    const decisionKey = args.decision.trim().toUpperCase();
+    const project = projectOf(key);
+    const ctx = await registerContext(config2, client, project);
+    const { profile } = ctx;
+    const referenced = await loadReferenced(config2, client, project, [key, decisionKey]);
+    const decision = referenced.get(decisionKey);
+    const roles = rolesOf(decision, profile);
+    refuseFirst([
+      openQuestionRefusal(referenced.get(key), profile, "key"),
+      roles.type !== "decision" ? `decision must name a decision; ${decisionKey} is a ${decision.fields?.issuetype?.name ?? "other issue"}.` : null,
+      roles.type === "decision" && !["in_force", "partially_superseded"].includes(roles.status) ? `${decisionKey} is not in force (${decision.fields?.status?.name ?? roles.status ?? "?"}) \u2014 it cannot answer a question.` : null
+    ]);
+    const answer = args.answer?.trim() || String(decision.fields?.summary ?? "").trim();
+    if (!answer) throw new JiraError("Not written \u2014 the answer is empty.");
+    const ops = [
+      linkOp(profile, "resolves", decisionKey, key),
+      transitionOp(profile, key, "resolve", "open", { answer })
+    ];
+    if (args.dry_run !== false) return formatPlan(ops);
+    const result = await runPlan(config2, client, ctx, ops);
+    return formatResult(result, { server: config2.server, title: `${key} closed by ${decisionKey}` });
+  }
+};
+
+// plugins/jira-tools/src/tools/mark-partly-overturned.mjs
+var mark_partly_overturned_default = {
+  name: "mark_partly_overturned",
+  config: {
+    title: "Mark decision partly overturned (WRITE)",
+    description: "Point an existing decision at a later decision that overturns part of it, when the later one is already recorded \u2014 add_decision with refines does the same at the moment of writing. The older decision becomes partially superseded; its text is not touched. Say what still stands of it: how_it_is_now shows that as its current version. Refused when the older one already has a successor or is not in force, or the later one is not in force or not later. dry_run defaults to true: show the plan, and write with dry_run=false only after the user confirmed it.",
+    inputSchema: {
+      key: external_exports.string().describe('The older decision, part of which no longer holds, e.g. "PROJ-110"'),
+      by: external_exports.string().describe('The later decision that overturns that part, e.g. "PROJ-130"'),
+      still_stands: external_exports.string().describe("What still holds of the older decision, readable on its own"),
+      dry_run: external_exports.boolean().optional().describe("Default true: show the plan only. false = write.")
+    }
+  },
+  /**
+   * @param {{key: string, by: string, still_stands: string, dry_run?: boolean}} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run(args, { config: config2, client }) {
+    const key = args.key.trim().toUpperCase();
+    const by = args.by.trim().toUpperCase();
+    const stillStands = String(args.still_stands ?? "").trim();
+    refuseFirst([
+      stillStands ? null : "still_stands is empty: say what still holds of the older decision.",
+      key === by ? "key and by are the same decision." : null
+    ]);
+    const ctx = await registerContext(config2, client, projectOf(key));
+    const { profile } = ctx;
+    const referenced = await loadReferenced(config2, client, ctx.project, [key, by]);
+    const older = referenced.get(key);
+    const later = referenced.get(by);
+    const laterRoles = rolesOf(later, profile);
+    refuseFirst([
+      decisionInForceRefusal(older, profile, "key"),
+      laterRoles.type !== "decision" ? `by must name a decision; ${by} is a ${later.fields?.issuetype?.name ?? "other issue"}.` : null,
+      laterRoles.type === "decision" && laterRoles.status !== "in_force" ? `by must be in force; ${by} is ${later.fields?.status?.name ?? "?"}.` : null,
+      Date.parse(later.fields?.created ?? "") <= Date.parse(older.fields?.created ?? "") ? `${by} is not later than ${key}: a decision is overturned only by a later one.` : null
+    ]);
+    const ops = [
+      linkOp(profile, "supersedes", by, key),
+      transitionOp(profile, key, "supersede_partially", "in_force", { still_stands: stillStands })
+    ];
+    if (args.dry_run !== false) return formatPlan(ops);
+    return formatResult(await runPlan(config2, client, ctx, ops), { server: config2.server, title: `${key} partly overturned by ${by}` });
+  }
+};
+
+// plugins/jira-tools/src/tools/set-still-stands.mjs
+var set_still_stands_default = {
+  name: "set_still_stands",
+  config: {
+    title: "Set what still stands (WRITE)",
+    description: "Write or replace the what-still-stands text of a decision that is already partially superseded. Only that text changes: the status, the successor link and both theses stay. The status is not editable by workflow, so the tool reverts the supersession and runs supersede partially again with the new text. Refused for any other decision, an empty text, or the text already stored. dry_run defaults to true: show the plan, and write with dry_run=false only after the user confirmed it.",
+    inputSchema: {
+      key: external_exports.string().describe('The partially superseded decision, e.g. "PROJ-110"'),
+      still_stands: external_exports.string().describe("What still holds of it, readable on its own"),
+      dry_run: external_exports.boolean().optional().describe("Default true: show the plan only. false = write.")
+    }
+  },
+  /**
+   * @param {{key: string, still_stands: string, dry_run?: boolean}} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run(args, { config: config2, client }) {
+    const text = String(args.still_stands ?? "").trim();
+    refuseFirst([text ? null : "still_stands is empty."]);
+    const { ctx, view } = await loadEntry(config2, client, args.key, "decision");
+    refuseFirst([
+      view.status !== "partially_superseded" ? `${view.key} is not partially superseded (${view.statusName ?? view.status}).` : null,
+      (view.stillStands ?? "").trim() === text ? `${view.key} already holds this text.` : null
+    ]);
+    const ops = [
+      transitionOp(ctx.profile, view.key, "revert_supersede", "partially_superseded"),
+      transitionOp(ctx.profile, view.key, "supersede_partially", "in_force", { still_stands: text })
+    ];
+    if (args.dry_run !== false) return formatPlan(ops);
+    return formatResult(await runPlan(config2, client, ctx, ops), { server: config2.server, title: `Still stands of ${view.key} replaced` });
+  }
+};
+
+// plugins/jira-tools/src/tools/undo-supersession.mjs
+var undo_supersession_default = {
+  name: "undo_supersession",
+  config: {
+    title: "Undo supersession (WRITE)",
+    description: "Correct a recording error: undo an accidental supersession of one decision by another. The older decision returns to in force, the supersedes link from the newer one is deleted, and a what-still-stands text is cleared; neither thesis changes. Refused unless the older decision is superseded or partially superseded by exactly the named newer one. A change of mind is NOT this: it is a new decision through add_decision (overturns or refines). dry_run defaults to true: show the plan, and write with dry_run=false only after the user confirmed it.",
+    inputSchema: {
+      key: external_exports.string().describe('The older decision mistakenly superseded, e.g. "PROJ-110"'),
+      by: external_exports.string().describe('The newer decision its supersedes link comes from, e.g. "PROJ-130"'),
+      dry_run: external_exports.boolean().optional().describe("Default true: show the plan only. false = write.")
+    }
+  },
+  /**
+   * @param {{key: string, by: string, dry_run?: boolean}} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run(args, { config: config2, client }) {
+    const by = args.by.trim().toUpperCase();
+    const { ctx, issue: issue2, view } = await loadEntry(config2, client, args.key, "decision");
+    const link = registerLinks(issue2, ctx.profile).find((l) => l.role === "supersedes" && l.direction === "from" && l.other.key === by);
+    refuseFirst([
+      ["superseded", "partially_superseded"].includes(view.status) ? null : `${view.key} is not superseded (${view.statusName ?? view.status}).`,
+      link ? null : `${view.key} has no supersedes link from ${by}.`
+    ]);
+    const ops = [
+      transitionOp(ctx.profile, view.key, "revert_supersede", view.status),
+      { kind: "deleteLink", issue: view.key, linkId: link.id, text: `delete the link ${by} supersedes ${view.key}` }
+    ];
+    if (view.status === "partially_superseded") {
+      ops.push({
+        kind: "update",
+        issue: view.key,
+        fields: { [requireRole(ctx.profile, "fields.still_stands")]: null },
+        text: `${view.key}: clear still stands`
+      });
+    }
+    if (args.dry_run !== false) return formatPlan(ops);
+    return formatResult(await runPlan(config2, client, ctx, ops), { server: config2.server, title: `Supersession of ${view.key} by ${by} undone` });
+  }
+};
+
+// plugins/jira-tools/src/tools/set-decision-level.mjs
+var set_decision_level_default = {
+  name: "set_decision_level",
+  config: {
+    title: "Set decision level (WRITE)",
+    description: "Change the level of a decision: binding (product or architecture, holds for future work) or implementation (a detail of one story \u2014 the decision must concern one). Only a proposed or in-force decision can be changed; an unchanged level is refused. Call it after the user agreed. dry_run defaults to true: show the plan, and write with dry_run=false only after the user confirmed it.",
+    inputSchema: {
+      key: external_exports.string().describe('The decision, e.g. "PROJ-120"'),
+      level: external_exports.string().describe("binding or implementation"),
+      dry_run: external_exports.boolean().optional().describe("Default true: show the plan only. false = write.")
+    }
+  },
+  /**
+   * @param {{key: string, level: string, dry_run?: boolean}} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run(args, { config: config2, client }) {
+    const { ctx, view } = await loadEntry(config2, client, args.key, "decision");
+    const level = pickOption(ctx.profile.levelOptions, args.level, "level");
+    refuseFirst([
+      editableDecisionRefusal(view),
+      (view.level ?? "").toLowerCase() === level.toLowerCase() ? `${view.key} is already ${level}.` : null,
+      level.toLowerCase() === "implementation" && !view.concerns.length ? `an implementation decision belongs to one story: link ${view.key} to it first (it concerns none).` : null
+    ]);
+    const ops = [{
+      kind: "update",
+      issue: view.key,
+      fields: { [requireRole(ctx.profile, "fields.level")]: { value: level } },
+      text: `${view.key}: level ${view.level ?? "(none)"} \u2192 ${level}`
+    }];
+    if (args.dry_run !== false) return formatPlan(ops);
+    return formatResult(await runPlan(config2, client, ctx, ops), { server: config2.server, title: `Level of ${view.key} set` });
+  }
+};
+
+// plugins/jira-tools/src/tools/set-decision-kind.mjs
+var set_decision_kind_default = {
+  name: "set_decision_kind",
+  config: {
+    title: "Set decision kind (WRITE)",
+    description: "Set the kind of a decision: business (a rule of the product or the domain \u2014 who sees what, what the system allows or requires), technical (how the system is built \u2014 architecture, libraries, data) or process (how the project is run \u2014 agreements with the client, releases, acceptance, tests). Only a proposed or in-force decision can be changed; an unchanged kind is refused. Call it after the user agreed. dry_run defaults to true: show the plan, and write with dry_run=false only after the user confirmed it.",
+    inputSchema: {
+      key: external_exports.string().describe('The decision, e.g. "PROJ-120"'),
+      kind: external_exports.string().describe("business, technical or process"),
+      dry_run: external_exports.boolean().optional().describe("Default true: show the plan only. false = write.")
+    }
+  },
+  /**
+   * @param {{key: string, kind: string, dry_run?: boolean}} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run(args, { config: config2, client }) {
+    const { ctx, view } = await loadEntry(config2, client, args.key, "decision");
+    const kind = pickOption(ctx.profile.kindOptions, args.kind, "kind");
+    refuseFirst([
+      editableDecisionRefusal(view),
+      (view.decisionKind ?? "").toLowerCase() === kind.toLowerCase() ? `${view.key} is already ${kind}.` : null
+    ]);
+    const ops = [{
+      kind: "update",
+      issue: view.key,
+      fields: { [requireRole(ctx.profile, "fields.kind")]: { value: kind } },
+      text: `${view.key}: kind ${view.decisionKind ?? "(none)"} \u2192 ${kind}`
+    }];
+    if (args.dry_run !== false) return formatPlan(ops);
+    return formatResult(await runPlan(config2, client, ctx, ops), { server: config2.server, title: `Kind of ${view.key} set` });
+  }
+};
+
+// plugins/jira-tools/src/tools/set-decision-areas.mjs
+var set_decision_areas_default = {
+  name: "set_decision_areas",
+  config: {
+    title: "Set decision areas (WRITE)",
+    description: "Set the areas of a decision, replacing its current ones. The first area is the main one (the Epic Link); the others become concerns-area links, added and deleted to match. Areas are epics, given by key or exact name. Only a proposed or in-force decision can be changed; an empty or unchanged list is refused. Call it after the user agreed. dry_run defaults to true: show the plan, and write with dry_run=false only after the user confirmed it.",
+    inputSchema: {
+      key: external_exports.string().describe('The decision, e.g. "PROJ-120"'),
+      areas: external_exports.array(external_exports.string()).describe("The areas it is to have, the main one first (epic keys or names)"),
+      dry_run: external_exports.boolean().optional().describe("Default true: show the plan only. false = write.")
+    }
+  },
+  /**
+   * @param {{key: string, areas: string[], dry_run?: boolean}} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run(args, { config: config2, client }) {
+    refuseFirst([(args.areas ?? []).some((a) => String(a).trim()) ? null : "give at least one area; a decision always has its main area."]);
+    const { ctx, issue: issue2, view } = await loadEntry(config2, client, args.key, "decision");
+    refuseFirst([editableDecisionRefusal(view)]);
+    const wanted = [];
+    for (const area of args.areas.filter((a) => String(a).trim())) {
+      const resolved = await resolveArea(config2, client, ctx.project, area);
+      if (!wanted.some((w) => w.key === resolved.key)) wanted.push(resolved);
+    }
+    const [main, ...extra] = wanted;
+    const currentMain = issue2.fields?.[ctx.epicField] ? String(issue2.fields[ctx.epicField]) : void 0;
+    const currentExtra = registerLinks(issue2, ctx.profile).filter((l) => l.role === "concerns_area" && l.direction === "to");
+    const wantedExtra = new Set(extra.map((e) => e.key));
+    const toDelete = currentExtra.filter((l) => !wantedExtra.has(l.other.key));
+    const toAdd = extra.filter((e) => !currentExtra.some((l) => l.other.key === e.key));
+    refuseFirst([main.key === currentMain && !toDelete.length && !toAdd.length ? `${view.key} already has these areas.` : null]);
+    const ops = [];
+    if (main.key !== currentMain) {
+      ops.push({ kind: "update", issue: view.key, fields: { [ctx.epicField]: main.key }, text: `${view.key}: main area ${currentMain ?? "(none)"} \u2192 ${main.key}` });
+    }
+    for (const l of toDelete) ops.push({ kind: "deleteLink", issue: view.key, linkId: l.id, text: `delete the link ${view.key} concerns area ${l.other.key}` });
+    for (const e of toAdd) ops.push(linkOp(ctx.profile, "concerns_area", view.key, e.key));
+    if (args.dry_run !== false) return formatPlan(ops);
+    return formatResult(await runPlan(config2, client, ctx, ops), { server: config2.server, title: `Areas of ${view.key} set` });
+  }
+};
+
+// plugins/jira-tools/src/tools/edit-question.mjs
+var edit_question_default = {
+  name: "edit_question",
+  config: {
+    title: "Edit question (WRITE)",
+    description: "Say who an open question is handed to for a decision (a Jira username) and what the author recommends, with the level that decision would have. Leave out what stays as it is; an empty string takes it away (clearing the recommendation also clears its level). Refused for a closed question, a level without a recommendation, and an edit that changes nothing. dry_run defaults to true: show the plan, and write with dry_run=false only after the user confirmed it.",
+    inputSchema: {
+      key: external_exports.string().describe('The open question, e.g. "PROJ-77"'),
+      assignee: external_exports.string().optional().describe('Username it is handed to; "" to take it away'),
+      recommendation: external_exports.string().optional().describe('Recommended answer; "" to take it away'),
+      recommended_level: external_exports.string().optional().describe('binding or implementation; "" to take it away'),
+      dry_run: external_exports.boolean().optional().describe("Default true: show the plan only. false = write.")
+    }
+  },
+  /**
+   * @param {{key: string, assignee?: string, recommendation?: string, recommended_level?: string, dry_run?: boolean}} args
+   * @param {{config: object, client: object}} ctx
+   * @returns {Promise<string>}
+   */
+  async run(args, { config: config2, client }) {
+    const { ctx, view } = await loadEntry(config2, client, args.key, "question");
+    const { profile } = ctx;
+    refuseFirst([view.status === "open" ? null : `${view.key} is closed: a closed question is not handed to anyone.`]);
+    const given = (v) => v !== void 0;
+    const next = {
+      assignee: given(args.assignee) ? args.assignee.trim() || null : view.assignee ?? null,
+      recommendation: given(args.recommendation) ? args.recommendation.trim() || null : view.recommendation ?? null,
+      level: given(args.recommended_level) ? args.recommended_level.trim() || null : view.recommendedLevel ?? null
+    };
+    if (given(args.recommendation) && !next.recommendation) next.level = null;
+    if (next.level) next.level = pickOption(profile.recommendedLevelOptions, next.level, "recommended_level");
+    refuseFirst([next.level && !next.recommendation ? "a recommended level needs a recommendation." : null]);
+    const fields = {};
+    const changes = [];
+    if ((next.assignee ?? null) !== (view.assignee ?? null)) {
+      fields.assignee = { name: next.assignee };
+      changes.push(`handed to ${next.assignee ?? "nobody"}`);
+    }
+    if ((next.recommendation ?? null) !== (view.recommendation ?? null)) {
+      fields[requireRole(profile, "fields.recommendation")] = next.recommendation;
+      changes.push(next.recommendation ? "recommendation replaced" : "recommendation removed");
+    }
+    if ((next.level ?? "").toLowerCase() !== (view.recommendedLevel ?? "").toLowerCase()) {
+      fields[requireRole(profile, "fields.recommended_level")] = next.level ? { value: next.level } : null;
+      changes.push(next.level ? `recommended level ${next.level}` : "recommended level removed");
+    }
+    refuseFirst([changes.length ? null : `this edit changes nothing on ${view.key}.`]);
+    const ops = [{ kind: "update", issue: view.key, fields, text: `${view.key}: ${changes.join(", ")}` }];
+    if (args.dry_run !== false) return formatPlan(ops);
+    return formatResult(await runPlan(config2, client, ctx, ops), { server: config2.server, title: `${view.key} edited` });
+  }
+};
+
 // plugins/jira-tools/src/tools/index.mjs
 var readTools = [
   search_issues_default,
@@ -23894,7 +26080,9 @@ var readTools = [
   download_update_default,
   list_test_cycles_default,
   search_test_executions_default,
-  get_test_case_default
+  get_test_case_default,
+  get_registry_profile_default,
+  check_registry_profile_default
 ];
 var writeTools = [
   create_issue_default,
@@ -23911,19 +26099,104 @@ var writeTools = [
   add_test_steps_default,
   create_test_cycle_default,
   add_tests_to_cycle_default,
-  set_execution_status_default
+  set_execution_status_default,
+  set_registry_profile_default
 ];
+var registryTools = [
+  list_decisions_default,
+  get_decision_default,
+  get_decisions_default,
+  open_questions_default,
+  get_question_default,
+  get_questions_default,
+  how_it_is_now_default,
+  add_decision_default,
+  add_question_default,
+  close_question_default,
+  mark_partly_overturned_default,
+  set_still_stands_default,
+  undo_supersession_default,
+  set_decision_level_default,
+  set_decision_kind_default,
+  set_decision_areas_default,
+  edit_question_default
+];
+
+// plugins/jira-tools/src/registry/visibility.mjs
+function isToolHandle(handle) {
+  return typeof handle?.disable === "function" && typeof handle?.enable === "function";
+}
+function projectsInScope(config2) {
+  const keys2 = [config2?.defaultProject, ...Object.keys(config2?.projects ?? {})].filter(Boolean).map((k) => String(k).trim().toUpperCase());
+  return [...new Set(keys2)];
+}
+function configFingerprint(config2) {
+  if (!config2) return "";
+  return JSON.stringify([config2.server ?? "", config2.defaultProject ?? "", Object.keys(config2.projects ?? {}).sort()]);
+}
+function createRegistryVisibility({ handles, getConfig, client }) {
+  const tools = handles.filter(isToolHandle);
+  let lastFingerprint = null;
+  let enabled = null;
+  const setEnabled = (on) => {
+    enabled = on;
+    for (const tool of tools) {
+      if (tool.enabled === on) continue;
+      if (on) tool.enable();
+      else tool.disable();
+    }
+  };
+  async function refresh(config2 = getConfig()) {
+    if (!tools.length) return false;
+    lastFingerprint = configFingerprint(config2);
+    if (!config2) {
+      setEnabled(false);
+      return false;
+    }
+    for (const project of projectsInScope(config2)) {
+      try {
+        const { profile } = await loadRegistryProfile(config2, client, project);
+        if (profile) {
+          setEnabled(true);
+          return true;
+        }
+      } catch (err) {
+        debug(`register profile of ${project} unavailable:`, err?.message ?? err);
+      }
+    }
+    setEnabled(false);
+    return false;
+  }
+  function refreshIfConfigChanged(config2) {
+    if (!tools.length || !config2 || configFingerprint(config2) === lastFingerprint) return;
+    lastFingerprint = configFingerprint(config2);
+    refresh(config2).catch((err) => debug("register visibility refresh failed:", err?.message ?? err));
+  }
+  if (tools.length) setEnabled(false);
+  return {
+    refresh,
+    refreshIfConfigChanged,
+    get active() {
+      return tools.length > 0;
+    },
+    get enabled() {
+      return enabled === true;
+    }
+  };
+}
 
 // plugins/jira-tools/src/server.mjs
 var NOT_CONFIGURED_MESSAGE = 'Jira is not configured yet. In Claude Code run /jira-tools:jira-setup. In Claude Desktop fill the Jira URL and token in the extension or plugin settings. Alternatively create ~/.config/jira-tools/config.json with "server" and "token" fields (see the README).';
-function toHandler(tool, { getConfig, client }) {
+function toHandler(tool, { getConfig, client, visibility }) {
   return async (args) => {
     const config2 = getConfig();
+    visibility?.refreshIfConfigChanged(config2);
     if (!config2 && !tool.alwaysAvailable) {
       return { content: [{ type: "text", text: NOT_CONFIGURED_MESSAGE }] };
     }
     try {
-      const text = await tool.run(args ?? {}, { config: config2, client });
+      const refreshRegistry = visibility ? () => visibility.refresh() : void 0;
+      const text = await tool.run(args ?? {}, { config: config2, client, refreshRegistry });
       return { content: [{ type: "text", text }] };
     } catch (err) {
       const text = err instanceof JiraError ? err.message : `Unexpected error: ${err?.message ?? err}`;
@@ -23931,17 +26204,20 @@ function toHandler(tool, { getConfig, client }) {
     }
   };
 }
-function registerTools(server, { getConfig = () => loadConfig(), client = jira_client_exports } = {}, { read = readTools, write = writeTools } = {}) {
-  const deps = { getConfig, client };
+function registerAll(server, { getConfig = () => loadConfig(), client = jira_client_exports } = {}, { read = readTools, write = writeTools, registry: registry2 = registryTools } = {}) {
+  const deps = { getConfig, client, visibility: null };
   for (const tool of [...read, ...write]) {
     server.registerTool(tool.name, tool.config, toHandler(tool, deps));
   }
-  return server;
+  const handles = registry2.map((tool) => server.registerTool(tool.name, tool.config, toHandler(tool, deps)));
+  const visibility = createRegistryVisibility({ handles, getConfig, client });
+  if (visibility.active) deps.visibility = visibility;
+  return visibility;
 }
 function createServer(deps = {}) {
   const server = new McpServer({ name: "jira", version: VERSION });
-  registerTools(server, deps);
-  return server;
+  const visibility = registerAll(server, deps, {});
+  return { server, refreshRegistry: () => visibility.refresh() };
 }
 
 // plugins/jira-tools/src/main.mjs
@@ -23951,9 +26227,10 @@ if (process.argv.includes("--version") || process.argv.includes("-v")) {
   process.exit(0);
 }
 try {
-  const server = createServer();
+  const { server, refreshRegistry } = createServer();
   await server.connect(new StdioServerTransport());
   debug("jira MCP server connected (stdio)");
+  refreshRegistry().catch((err) => debug("register visibility check failed:", err?.message ?? err));
 } catch (err) {
   console.error("[jira-mcp] fatal:", err?.message ?? err);
   process.exit(1);

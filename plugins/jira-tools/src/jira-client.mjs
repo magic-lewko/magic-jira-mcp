@@ -339,6 +339,38 @@ export function getProject(config, projectKey) {
 }
 
 /**
+ * Statuses of a project per issue type: [{id, name, subtask, statuses: [{id, name}]}].
+ *
+ * @param {object} config
+ * @param {string} projectKey
+ * @returns {Promise<object[]>}
+ */
+export function getProjectStatuses(config, projectKey) {
+  return jiraFetch(config, `/rest/api/2/project/${encodeURIComponent(projectKey)}/statuses`, {
+    what: `statuses of project ${projectKey}`,
+  })
+}
+
+/**
+ * Create-screen metadata of some issue types in one project: the fields each
+ * type's create screen offers, with the allowed values of select fields (in
+ * their configured order). Jira Server 8.x still serves this endpoint.
+ *
+ * @param {object} config
+ * @param {string} projectKey
+ * @param {string[]} issueTypeIds
+ * @returns {Promise<{projects: object[]}>}
+ */
+export function getCreateMeta(config, projectKey, issueTypeIds) {
+  const path = '/rest/api/2/issue/createmeta' + query({
+    projectKeys: projectKey,
+    issuetypeIds: issueTypeIds.join(','),
+    expand: 'projects.issuetypes.fields',
+  })
+  return jiraFetch(config, path, { what: `create screen of project ${projectKey}` })
+}
+
+/**
  * Board configuration (columns → status ids).
  *
  * @param {object} config
@@ -470,17 +502,36 @@ export function listTransitions(config, key) {
 }
 
 /**
- * Execute a workflow transition (Jira answers 204).
+ * Execute a workflow transition (Jira answers 204). `fields` are sent only
+ * when given; Jira accepts only fields that are on the transition's screen.
  *
  * @param {object} config
  * @param {string} key
  * @param {string} transitionId
+ * @param {{fields?: object}} [opts]
  * @returns {Promise<null>}
  */
-export function doTransition(config, key, transitionId) {
+export function doTransition(config, key, transitionId, { fields } = {}) {
+  const body = { transition: { id: String(transitionId) } }
+  if (fields) body.fields = fields
   return jiraFetch(config, `/rest/api/2/issue/${encodeURIComponent(key)}/transitions`, {
-    method: 'POST', body: { transition: { id: String(transitionId) } }, what: `transition of ${key}`,
+    method: 'POST', body, what: `transition of ${key}`,
   })
+}
+
+/**
+ * What one issue allows now: its type, status and links, the fields editable
+ * in its current status (`editmeta`) and the transitions offered from it with
+ * the fields of each transition screen.
+ *
+ * @param {object} config
+ * @param {string} key
+ * @returns {Promise<object>}
+ */
+export function getIssueEditMeta(config, key) {
+  const path = `/rest/api/2/issue/${encodeURIComponent(key)}`
+    + query({ fields: 'issuetype,status,issuelinks', expand: 'editmeta,transitions.fields' })
+  return jiraFetch(config, path, { what: `edit metadata of ${key}` })
 }
 
 /**
@@ -530,6 +581,19 @@ export function linkIssues(config, { type, from, to }) {
     method: 'POST',
     body: { type: { name: type }, inwardIssue: { key: from }, outwardIssue: { key: to } },
     what: `link ${from} → ${to}`,
+  })
+}
+
+/**
+ * Delete one issue link by its id (Jira answers 204).
+ *
+ * @param {object} config
+ * @param {string} linkId - `issuelinks[].id` of an issue
+ * @returns {Promise<null>}
+ */
+export function deleteIssueLink(config, linkId) {
+  return jiraFetch(config, `/rest/api/2/issueLink/${encodeURIComponent(linkId)}`, {
+    method: 'DELETE', what: `issue link ${linkId}`,
   })
 }
 

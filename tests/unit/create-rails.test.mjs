@@ -28,6 +28,7 @@ function setup({ client = {}, config = CONFIG } = {}) {
     getConfig: () => config,
     client: {
       searchIssues: async () => { calls.searches += 1; return { issues: [], total: 0, startAt: 0 } },
+      getProjectProperty: async () => null,
       createIssue: async (_c, fields) => { calls.posts.push(fields); return { key: 'PROJ-5' } },
       createIssuesBulk: async (_c, list) => { calls.posts.push(...list); return { issues: list.map((_, n) => ({ key: `PROJ-${n + 1}` })), errors: [] } },
       ...client,

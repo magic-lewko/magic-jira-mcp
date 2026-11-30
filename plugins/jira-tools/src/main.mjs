@@ -19,9 +19,12 @@ if (process.argv.includes('--version') || process.argv.includes('-v')) {
 }
 
 try {
-  const server = createServer()
+  const { server, refreshRegistry } = createServer()
   await server.connect(new StdioServerTransport())
   debug('jira MCP server connected (stdio)')
+  // Show the register tools when a project in scope has a register profile.
+  // Never blocks or fails the start: a failed check leaves them hidden.
+  refreshRegistry().catch((err) => debug('register visibility check failed:', err?.message ?? err))
 } catch (err) {
   console.error('[jira-mcp] fatal:', err?.message ?? err)
   process.exit(1)

@@ -112,7 +112,7 @@ export function writeBudgetStatus(config) {
  * @param {string} summary
  * @returns {string}
  */
-function normalizeSummary(summary) {
+export function normalizeSummary(summary) {
   return String(summary ?? '').toLowerCase().replaceAll(/\s+/g, ' ').trim()
 }
 
@@ -126,7 +126,7 @@ function normalizeSummary(summary) {
  * @param {string} summary
  * @returns {string}
  */
-function jqlTextOperand(summary) {
+export function jqlTextOperand(summary) {
   return String(summary)
     .replaceAll(/[+\-&|!(){}[\]^"~*?:\\/]/g, ' ')
     .replaceAll(/\s+/g, ' ')

@@ -27,7 +27,7 @@ const REQUIRED_FIELDS = new Set(['jira_server', 'jira_token'])
 
 const plugin = JSON.parse(readFileSync(join(pluginDir, '.claude-plugin', 'plugin.json'), 'utf8'))
 const mcpJson = JSON.parse(readFileSync(join(pluginDir, '.mcp.json'), 'utf8'))
-const { readTools, writeTools } = await import(pathToFileURL(join(pluginDir, 'src', 'tools', 'index.mjs')))
+const { readTools, writeTools, registryTools } = await import(pathToFileURL(join(pluginDir, 'src', 'tools', 'index.mjs')))
 
 /**
  * First sentence of a tool description — the bundle installer lists tools,
@@ -89,7 +89,7 @@ const manifest = {
       env: { ...mcpJson.mcpServers.jira.env, JIRA_CLIENT: 'desktop' },
     },
   },
-  tools: [...readTools, ...writeTools].map((tool) => ({
+  tools: [...readTools, ...writeTools, ...registryTools].map((tool) => ({
     name: tool.name,
     description: firstSentence(tool.config.description),
   })),

@@ -14,8 +14,9 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { loadConfig } from './config.mjs'
 import * as jiraClient from './jira-client.mjs'
 import { JiraError } from './jira-client.mjs'
-import { readTools, writeTools } from './tools/index.mjs'
+import { readTools, writeTools, registryTools } from './tools/index.mjs'
 import { VERSION } from './version.mjs'
+import { createRegistryVisibility } from './registry/visibility.mjs'
 
 /** Shown by every tool until the user completes the setup. */
 const NOT_CONFIGURED_MESSAGE =
@@ -31,14 +32,16 @@ const NOT_CONFIGURED_MESSAGE =
  * @param {{getConfig: () => object|null, client: object}} deps
  * @returns {(args: object) => Promise<object>}
  */
-function toHandler(tool, { getConfig, client }) {
+function toHandler(tool, { getConfig, client, visibility }) {
   return async (args) => {
     const config = getConfig()
+    visibility?.refreshIfConfigChanged(config)
     if (!config && !tool.alwaysAvailable) {
       return { content: [{ type: 'text', text: NOT_CONFIGURED_MESSAGE }] }
     }
     try {
-      const text = await tool.run(args ?? {}, { config, client })
+      const refreshRegistry = visibility ? () => visibility.refresh() : undefined
+      const text = await tool.run(args ?? {}, { config, client, refreshRegistry })
       return { content: [{ type: 'text', text }] }
     } catch (err) {
       const text = err instanceof JiraError
@@ -57,29 +60,49 @@ function toHandler(tool, { getConfig, client }) {
  *
  * @param {{registerTool: Function}} server - McpServer or a test stub
  * @param {{getConfig?: () => object|null, client?: object}} [deps]
- * @param {{read?: object[], write?: object[]}} [tools] - injectable for tests
+ * @param {{read?: object[], write?: object[], registry?: object[]}} [tools] - injectable for tests
  * @returns {{registerTool: Function}} the same server
  */
-export function registerTools(
-  server,
-  { getConfig = () => loadConfig(), client = jiraClient } = {},
-  { read = readTools, write = writeTools } = {},
-) {
-  const deps = { getConfig, client }
-  for (const tool of [...read, ...write]) {
-    server.registerTool(tool.name, tool.config, toHandler(tool, deps))
-  }
+export function registerTools(server, deps = {}, tools = {}) {
+  registerAll(server, deps, tools)
   return server
 }
 
 /**
- * Build the ready-to-connect MCP server (name "jira").
+ * Register every tool and set up the visibility of the register tools: they
+ * start disabled and are enabled when a project in scope has a register
+ * profile (SPEC §4.7). A test stub that returns no SDK handle gets no
+ * visibility handling at all.
+ *
+ * @param {{registerTool: Function}} server
+ * @param {{getConfig?: () => object|null, client?: object}} deps
+ * @param {{read?: object[], write?: object[], registry?: object[]}} tools
+ * @returns {{refresh: Function, refreshIfConfigChanged: Function, active: boolean}}
+ */
+function registerAll(
+  server,
+  { getConfig = () => loadConfig(), client = jiraClient } = {},
+  { read = readTools, write = writeTools, registry = registryTools } = {},
+) {
+  const deps = { getConfig, client, visibility: null }
+  for (const tool of [...read, ...write]) {
+    server.registerTool(tool.name, tool.config, toHandler(tool, deps))
+  }
+  const handles = registry.map((tool) => server.registerTool(tool.name, tool.config, toHandler(tool, deps)))
+  const visibility = createRegistryVisibility({ handles, getConfig, client })
+  if (visibility.active) deps.visibility = visibility
+  return visibility
+}
+
+/**
+ * Build the ready-to-connect MCP server (name "jira") and the refresh of the
+ * register tools' visibility, which the entry point runs after connect.
  *
  * @param {{getConfig?: () => object|null, client?: object}} [deps]
- * @returns {McpServer}
+ * @returns {{server: McpServer, refreshRegistry: () => Promise<boolean>}}
  */
 export function createServer(deps = {}) {
   const server = new McpServer({ name: 'jira', version: VERSION })
-  registerTools(server, deps)
-  return server
+  const visibility = registerAll(server, deps, {})
+  return { server, refreshRegistry: () => visibility.refresh() }
 }

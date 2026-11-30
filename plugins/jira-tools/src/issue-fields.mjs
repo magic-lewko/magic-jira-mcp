@@ -72,12 +72,12 @@ const ROLE_PATTERNS = {
  * @param {object} config
  * @param {object} client
  * @param {string} project
- * @returns {Promise<{name: string, subtask: boolean}[]>}
+ * @returns {Promise<{id?: string, name: string, subtask: boolean}[]>}
  */
 export async function loadProjectTypes(config, client, project) {
   try {
     const proj = await client.getProject(config, project)
-    return (proj?.issueTypes ?? []).map((t) => ({ name: String(t.name), subtask: Boolean(t.subtask) }))
+    return (proj?.issueTypes ?? []).map((t) => ({ id: t.id === undefined ? undefined : String(t.id), name: String(t.name), subtask: Boolean(t.subtask) }))
   } catch (err) {
     debug('project issue types unavailable, passing the type name through:', err?.message)
     return []

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { expandKeys, JiraError } from '../jira-client.mjs'
 import { consumeWriteBudget } from '../write-guard.mjs'
+import { INSTEAD, refuseRegisterIssues } from '../registry/guard.mjs'
 
 /** Hard cap per call — Agile API allows 50, we stay far below on purpose. */
 const MAX_KEYS = 20
@@ -41,9 +42,13 @@ export default {
       throw new JiraError(`Too many issues at once (${expanded.length}, limit ${MAX_KEYS}). Split into smaller batches.`)
     }
 
+    const warnings = await refuseRegisterIssues(config, client, expanded, {
+      action: 'moving it to an epic with assign_to_epic', instead: INSTEAD.epic,
+    })
+
     for (let i = 0; i < expanded.length; i++) consumeWriteBudget(config, 'write')
 
     await client.addIssuesToEpic(config, epic, expanded)
-    return `Linked ${expanded.length} issues to epic ${epic}: ${expanded.join(', ')} — ${config.server}/browse/${epic}`
+    return [`Linked ${expanded.length} issues to epic ${epic}: ${expanded.join(', ')} — ${config.server}/browse/${epic}`, ...warnings].join('\n')
   },
 }

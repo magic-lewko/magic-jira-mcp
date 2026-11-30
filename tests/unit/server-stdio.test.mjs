@@ -1,28 +1,39 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { registryTools } from '../../plugins/jira-tools/src/tools/index.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const SRC_ENTRY = join(root, 'plugins', 'jira-tools', 'src', 'main.mjs')
 const BUNDLE = join(root, 'plugins', 'jira-tools', 'servers', 'jira-mcp.mjs')
 
 /**
+ * The environment of a spawned server: no inherited JIRA_* variable (a
+ * JIRA_DEFAULT_PROJECT would bring a project into scope and a network call)
+ * and a temporary HOME, so the developer's own config is never read.
+ *
+ * @param {Record<string, string>} jira - JIRA_* variables to set
+ * @returns {{env: object, home: string}}
+ */
+function isolatedEnv(jira) {
+  const home = mkdtempSync(join(tmpdir(), 'jira-tools-stdio-'))
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('JIRA_')))
+  return { env: { ...env, HOME: home, USERPROFILE: home, ...jira }, home }
+}
+
+/**
  * Spawn the server, run the MCP initialize handshake + tools/list over stdio
  * and assert stdout carries ONLY protocol JSON (a stray console.log breaks
- * this test — by design).
+ * this test — by design). Returns the listed tool names.
  */
-async function handshake(entry) {
-  const child = spawn(process.execPath, [entry], {
-    env: {
-      ...process.env,
-      JIRA_SERVER: 'https://jira.example.pl',
-      JIRA_TOKEN: 'test-token',
-    },
-    stdio: ['pipe', 'pipe', 'pipe'],
-  })
+async function handshake(entry, jira = { JIRA_SERVER: 'https://jira.example.pl', JIRA_TOKEN: 'test-token' }) {
+  const { env, home } = isolatedEnv(jira)
+  const child = spawn(process.execPath, [entry], { env, stdio: ['pipe', 'pipe', 'pipe'] })
 
   const messages = []
   let buffer = ''
@@ -70,13 +81,23 @@ async function handshake(entry) {
     assert.ok(names.includes('search_issues'), `tools/list should include search_issues, got: ${names}`)
     assert.ok(names.includes('get_issue'), 'tools/list should include get_issue')
     assert.ok(names.includes('create_issue'), 'write tools are always registered (no write-mode)')
+    assert.ok(names.includes('get_registry_profile'), 'the register profile tools are always visible')
+    for (const tool of registryTools) {
+      assert.ok(!names.includes(tool.name), `${tool.name} must stay hidden without a register profile`)
+    }
+    return names
   } finally {
     child.kill()
+    rmSync(home, { recursive: true, force: true })
   }
 }
 
 test('stdio smoke: source entry answers initialize + tools/list with clean stdout', async () => {
   await handshake(SRC_ENTRY)
+})
+
+test('stdio smoke: without any config the server answers and hides the register tools', async () => {
+  await handshake(SRC_ENTRY, {})
 })
 
 test('stdio smoke: bundled server behaves identically', { skip: !existsSync(BUNDLE) && 'run npm run build first' }, async () => {

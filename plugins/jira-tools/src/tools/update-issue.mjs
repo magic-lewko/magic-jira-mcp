@@ -6,6 +6,7 @@ import {
 } from '../issue-fields.mjs'
 import { markdownToWiki } from '../wiki-markup.mjs'
 import { componentsForAssignee, loadRulesForWrite, mergeComponents } from '../project-rules.mjs'
+import { INSTEAD, refuseRegisterIssues } from '../registry/guard.mjs'
 
 /**
  * WRITE tool. Edits ONE existing issue, limited to a whitelist of fields.
@@ -55,6 +56,9 @@ export default {
   async run(args, { config, client }) {
     const issueKey = args.key.trim().toUpperCase()
     const project = issueKey.split('-')[0]
+    const guardWarnings = await refuseRegisterIssues(config, client, [issueKey], {
+      action: 'a plain field edit', instead: INSTEAD.update,
+    })
 
     const fields = {}
     const changed = []
@@ -137,7 +141,7 @@ export default {
 
     consumeWriteBudget(config, 'write')
     await client.updateIssue(config, issueKey, fields)
-    return [`Updated ${issueKey}: ${changed.join(' · ')} — ${config.server}/browse/${issueKey}`, rulesWarning]
+    return [`Updated ${issueKey}: ${changed.join(' · ')} — ${config.server}/browse/${issueKey}`, rulesWarning, ...guardWarnings]
       .filter(Boolean).join('\n')
   },
 }
