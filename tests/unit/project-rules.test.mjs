@@ -116,7 +116,7 @@ test('create_issue: a bug for a rule person gets the rule component next to the 
   assert.match(result.content[0].text, /component Frontend added by the project rule/)
 })
 
-test('create_issue: no assignee means no rule lookup; another type means no rule component', async () => {
+test('create_issue: one property read per call (register guard and rules share it); another type means no rule component', async () => {
   let reads = 0
   let sent = null
   const tools = setup({
@@ -124,10 +124,10 @@ test('create_issue: no assignee means no rule lookup; another type means no rule
     createIssue: async (_c, fields) => { sent = fields; return { key: 'PROJ-8' } },
   })
   await tools.get('create_issue').handler({ backlog: true, project: 'PROJ', issue_type: 'Task', summary: 'Plain task' })
-  assert.equal(reads, 0)
+  assert.equal(reads, 1)
   assert.equal(sent.components, undefined)
   await tools.get('create_issue').handler({ backlog: true, project: 'PROJ', issue_type: 'Task', summary: 'Task for a rule person', assignee: 'anowak' })
-  assert.equal(reads, 1)
+  assert.equal(reads, 2)
   assert.equal(sent.components, undefined)
 })
 
@@ -239,6 +239,19 @@ test('set_project_rules saves the full list, keeps other keys and records who ch
   assert.equal(saved.value.updatedBy, 'pm.user')
   assert.match(result.content[0].text, /Saved 2 component rule\(s\) for PROJ/)
   assert.equal(writeBudgetStatus(CONFIG).total.used, 1)
+})
+
+test('set_project_rules keeps the register profile even when the stored rules are invalid', async () => {
+  let saved = null
+  const registry = { issueTypes: { decision: '10500' } }
+  const tools = setup({
+    getProjectProperty: async () => ({ componentRules: [{ component: 'broken' }], registry }),
+    setProjectProperty: async (_c, _p, _k, value) => { saved = value },
+  })
+  const result = await tools.get('set_project_rules').handler(INPUT)
+  assert.equal(result.isError, undefined)
+  assert.deepEqual(saved.registry, registry)
+  assert.equal(saved.componentRules.length, 2)
 })
 
 test('set_project_rules saves nothing when one component, type or person is wrong', async () => {

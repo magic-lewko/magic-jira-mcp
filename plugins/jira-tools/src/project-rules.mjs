@@ -27,17 +27,57 @@ const RULES_VALUE = z.object({
 }).passthrough()
 
 /**
- * Read the shared rules of a project. No property means no rules. A value
- * that does not match the schema is never applied half-way: it is ignored
- * and reported in `warning`.
+ * The raw value of the `jira-tools` project property as a plain object, so a
+ * writer can keep every key it does not own (the register profile next to the
+ * component rules). No property, or a value that is not a plain object, gives {}.
  *
  * @param {object} config
  * @param {object} client
  * @param {string} project
- * @returns {Promise<{value: object, componentRules: object[], warning?: string}>}
+ * @returns {Promise<object>}
  */
-export async function loadProjectRules(config, client, project) {
+export async function readPropertyObject(config, client, project) {
   const raw = await client.getProjectProperty(config, project, RULES_PROPERTY)
+  return isPlainObject(raw) ? raw : {}
+}
+
+/**
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+export function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * Read the `jira-tools` project property once, for every guard and rule of
+ * one write call. A failed read is returned, never thrown: it must not block
+ * ordinary work.
+ *
+ * @param {object} config
+ * @param {object} client
+ * @param {string} project
+ * @returns {Promise<{value: any}|{error: Error}>}
+ */
+export async function readProjectProperty(config, client, project) {
+  try {
+    return { value: await client.getProjectProperty(config, project, RULES_PROPERTY) }
+  } catch (err) {
+    debug('project property unavailable:', err?.message)
+    return { error: err }
+  }
+}
+
+/**
+ * Parse the shared rules out of a property value already read. No property
+ * means no rules. A value that does not match the schema is never applied
+ * half-way: it is ignored and reported in `warning`.
+ *
+ * @param {any} raw
+ * @param {string} project
+ * @returns {{value: object, componentRules: object[], warning?: string}}
+ */
+export function parseProjectRules(raw, project) {
   if (raw === null || raw === undefined) return { value: {}, componentRules: [] }
   const parsed = RULES_VALUE.safeParse(raw)
   if (!parsed.success) {
@@ -51,24 +91,38 @@ export async function loadProjectRules(config, client, project) {
 }
 
 /**
- * loadProjectRules for the write tools: a read failure never blocks a write.
- * It comes back as a warning that the tool shows next to its result.
+ * Read the shared rules of a project.
  *
  * @param {object} config
  * @param {object} client
  * @param {string} project
+ * @returns {Promise<{value: object, componentRules: object[], warning?: string}>}
+ */
+export async function loadProjectRules(config, client, project) {
+  const raw = await client.getProjectProperty(config, project, RULES_PROPERTY)
+  return parseProjectRules(raw, project)
+}
+
+/**
+ * loadProjectRules for the write tools: a read failure never blocks a write.
+ * It comes back as a warning that the tool shows next to its result. A tool
+ * that already read the property passes it as `preRead`, so it is read once.
+ *
+ * @param {object} config
+ * @param {object} client
+ * @param {string} project
+ * @param {{value: any}|{error: Error}} [preRead] - result of readProjectProperty
  * @returns {Promise<{componentRules: object[], warning?: string}>}
  */
-export async function loadRulesForWrite(config, client, project) {
-  try {
-    return await loadProjectRules(config, client, project)
-  } catch (err) {
-    debug('project rules unavailable:', err?.message)
+export async function loadRulesForWrite(config, client, project, preRead) {
+  const read = preRead ?? await readProjectProperty(config, client, project)
+  if ('error' in read) {
     return {
       componentRules: [],
-      warning: `The shared rules of ${project} could not be read (${err?.message ?? err}), so no rule component was added.`,
+      warning: `The shared rules of ${project} could not be read (${read.error?.message ?? read.error}), so no rule component was added.`,
     }
   }
+  return parseProjectRules(read.value, project)
 }
 
 /**

@@ -35,7 +35,7 @@ function setup({ client = {}, config = CONFIG } = {}) {
 
 test('all write tools are registered (no write-mode gate)', () => {
   const tools = setup()
-  for (const name of ['create_issue', 'create_issues', 'update_issue', 'add_comment', 'add_attachment', 'transition_issue', 'assign_to_epic', 'link_issues', 'create_sprint', 'set_project_rules', 'create_test_cases', 'add_test_steps', 'create_test_cycle', 'add_tests_to_cycle', 'set_execution_status']) {
+  for (const name of ['create_issue', 'create_issues', 'update_issue', 'add_comment', 'add_attachment', 'transition_issue', 'assign_to_epic', 'link_issues', 'create_sprint', 'set_project_rules', 'create_test_cases', 'add_test_steps', 'create_test_cycle', 'add_tests_to_cycle', 'set_execution_status', 'set_registry_profile']) {
     assert.ok(tools.has(name), `${name} should be registered`)
   }
 })

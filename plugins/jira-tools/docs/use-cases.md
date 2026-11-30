@@ -79,6 +79,21 @@ A project rule adds a component from the assignee. Jira keeps the rule, so all m
 
 The plugin adds the component when it creates a ticket or changes the assignee. An assignment that you make in Jira by hand adds no component. To save a rule, you must have the Administer Projects permission.
 
+## Decision register
+
+Some projects keep decisions and open questions in Jira. Set up the project once with `/jira-tools:registry-config PROJ`. Then the register tools show for the project.
+
+| Goal | Prompt |
+| --- | --- |
+| see the current state of an area | `how is it now in the Offers area of PROJ` |
+| record a decision | `record in PROJ: offers are sent as PDF only, because clients print them` |
+| change a decision | `PROJ-110 no longer holds for invoices: record a new decision that replaces part of it` |
+| record a question | `add a question in PROJ: logo on page 1? It closes after the client call` |
+| close a question | `PROJ-120 answers the question PROJ-77` |
+| see the open questions | `show the open questions of PROJ` |
+
+Each register write shows a plan first. The plugin writes after you agree. A decision needs a reason and a level. A question needs what will close it. You cannot edit the text of a decision. To change your mind, record a new decision.
+
 ## The plugin refuses some writes on purpose
 
 - The title matches an open ticket. The plugin points you to that ticket.
@@ -90,6 +105,9 @@ The plugin adds the component when it creates a ticket or changes the assignee. 
 - A test cycle with the same name exists in the version.
 - A key is not a Zephyr test. The plugin adds no test to the cycle.
 - A name in a project rule matches more than one person. The plugin asks you to select the person.
+- A decision has no reason. The plugin asks you to record a question.
+- A question has no closing condition, or its section is not one of the sections of the project.
+- A ticket is a decision or a question, and you use a general tool on it. The plugin points you to the register tool.
 
 ## Problems
 

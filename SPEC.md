@@ -41,11 +41,13 @@ Two audiences:
 │       │   ├── format.mjs        # compact formatting of tickets to text
 │       │   ├── zephyr.mjs        # shared Zephyr logic (project/version, Test type, statuses)
 │       │   ├── project-rules.mjs # shared project rules stored in Jira (§5.2)
+│       │   ├── registry/         # decision and question register (§4.7, §5.3): roles, profile, rules, writes
 │       │   └── tools/            # one file = one MCP tool
 │       ├── skills/               # one directory = one slash command
 │       │   ├── jira-setup/  jira-config/  jira-update/  get-tasks/
 │       │   ├── sprint-health/  check-stories/  find-bug/
-│       │   └── create-task/  feedback/  test-cases/  project-rules/
+│       │   ├── create-task/  feedback/  test-cases/  project-rules/
+│       │   └── registry-config/
 │       ├── docs/use-cases.md     # prompt cheat sheet (STE)
 │       └── README.md             # short pointer to the main README
 ├── scripts/
@@ -226,6 +228,90 @@ Write (same rails as §4.2: session budget, duplicate guard, AI marking):
 | `add_tests_to_cycle`   | `cycle_id`, `keys[]` (ranges, max 50), `folder_id?`                                              | Puts tests into a cycle (or one of its folders) with one synchronous `POST /execution` per test, so every test gets its execution id back (the async `addTestsToCycle` job gives none). All keys are checked first: nothing is added when a key is unknown, not a Zephyr test, or from another project than the cycle. Tests already in the same cycle and folder are skipped, not duplicated. Each added test counts against the budget. |
 | `set_execution_status` | `execution_ids[]` (1–50), `status`, `comment?`                                                   | Sets ONE status (matched case-insensitively against `/util/testExecutionStatus`, custom statuses included) on each execution (`PUT /execution/{id}/execute`, numeric status). A given comment replaces the execution comment and gets the AI signature; without a comment the existing comment stays untouched (an execution has a single comment field, so the signature is never written on its own). Each execution counts against the budget. |
 
+### 4.7 Decision and question register
+
+Some projects keep their decisions and open questions in Jira, as issues of two register types with their own
+workflow, fields and link types. In such a project the register tools work with them the way a decision log
+is kept: a decision needs a reason and a level; a change of mind is a new decision that supersedes the old one
+in full or in part; a question needs a closing condition and is closed only by a decision in force, or by a
+newer question that repeats it; the text of a decision is never edited. The rules are enforced in code.
+
+**Model in Jira.** The roles below are mapped to the instance's ids by the project's register profile (§5.3).
+
+| Role | Jira |
+| ---- | ---- |
+| decision, question | two issue types |
+| area | an epic: the main area is the Epic Link, further areas are `concerns_area` links |
+| decision statuses | `proposed` → `in_force` → `superseded` / `partially_superseded` (the last two are not editable by workflow) |
+| question statuses | `open`, `resolved` |
+| decision fields | `level` (select), `rationale`, `not_included`, `still_stands`, `decision_date` (date-time), `kind` (select, optional) |
+| question fields | `closes_when`, `section` (select; option order = queue order), `recommendation`, `recommended_level` (select), `answer`; the recipient is the system Assignee; the question's context is the description |
+| links | `supersedes` (new → old; also question → question when a newer question repeats an older one), `resolves` (decision → question), `concerns` (decision or question → story or task; a sub-task is replaced by its parent), `concerns_area` (→ extra area epic) |
+| transitions | `accept`, `supersede`, `supersede_partially`, `revert_accept`, `revert_supersede`, `resolve`, `reopen` |
+
+**Visibility.** The register tools are registered disabled. They are enabled, with a `tools/list_changed`
+notification, when the default project or any project in the local config's `projects` has a register
+profile; the check runs after connect, after `set_registry_profile` and when the config changes. Every
+register tool also refuses in a project without a profile. The profile tools (`get_registry_profile`,
+`set_registry_profile`, `check_registry_profile`) are always visible.
+
+**Common rules of the register writes.**
+- Every write tool has `dry_run`, default `true`: the dry run lists the planned operations and writes
+  nothing; a real run needs `dry_run: false` after the user saw the plan.
+- A write is a list of operations (create, transition with fields, link, delete link, field update). Before
+  any write, the operations that start from an issue's current status are checked (the transition is offered
+  and its screen has the field to send, or the field is editable); a later operation on the same issue is
+  checked again right before it. After the first write nothing throws: the answer reports what was done,
+  what was not, each failure and each difference found when every touched issue is read back. Nothing is
+  rolled back.
+- Every referenced key must be in the same project and of the right type. Areas are epics given by key or
+  by exact name (Epic Name, else summary, ignoring case); two matches are refused with their keys, no match
+  is refused with the three closest epic names.
+- A missing profile role is refused before any write, naming the role.
+- Created issues get the `ai-generated` label. Texts are English. Rationale and Not included are Markdown
+  converted to wiki markup. The decision date is the moment of the write.
+- Each operation counts against the session write budget (§4.2); a real run checks the whole budget first.
+
+**Profile tools.**
+
+| Tool | Parameters | Description |
+| ---- | ---------- | ----------- |
+| `get_registry_profile` | `project` | The stored profile role by role, the missing roles, the Section options in order, and a ready JQL clause `issuetype not in (<register type ids>)` for skills. |
+| `set_registry_profile` | `project`, `samples[]?`, `names{}?`, `dry_run?` (default true) | Discovers the ids and merges them into the stored profile (§5.3). Unmatched roles are listed with the instance's candidate names (and field ids); `names` maps a role path to the name or field id the user picked. Transitions are learned from the sample issues, per their current status. Saving needs Administer Projects. |
+| `check_registry_profile` | `project`, `samples[]?` | Checks that the stored ids exist, that the create screens offer the fields the creates set, and, per sample, its transitions and (for editable statuses only) its edit-screen fields. Without samples those are reported as unverifiable. |
+
+**Read tools.**
+
+| Tool | Parameters | Description |
+| ---- | ---------- | ----------- |
+| `list_decisions` | `project`, `status?` (one status role), `level?`, `kind?`, `area?`, `concerns?`, `from?`, `to?`, `limit?` (default 50, max 100), `offset?` | An index, one line per decision, newest decision date first, with the truncation note. |
+| `get_decision` / `get_decisions` | `key` / `keys[]` (max 20) | The whole decision: fields, status, areas (main first), concerns, successor, predecessors, questions it resolved. |
+| `open_questions` | `project`, `section?`, `area?`, `concerns?`, `assignee?`, `limit?`, `offset?` | An index of open questions ordered by the Section option order, then by age. |
+| `get_question` / `get_questions` | `key` / `keys[]` (max 20) | The whole question: text, context, closing condition, section, recipient, recommendation with its level, and for a closed one what closed it and the answer. |
+| `how_it_is_now` | `project`, `area`, `include[]?` (`questions`, `stories`) | The decisions in force of one area; a partially superseded decision shows its Still stands as its current line. Optionally the area's open questions and open stories. Deterministic. |
+
+**Write tools.** All take `dry_run` (default true).
+
+| Tool | Parameters | Rules |
+| ---- | ---------- | ----- |
+| `add_decision` | `project`, `thesis` (≤ 255 chars), `rationale`, `level`, `area`, `areas[]?`, `kind?`, `concerns[]?`, `not_included?`, `overturns?`, `refines?` + `still_stands`, `answers?`, `allow_duplicate?` | Refused without a rationale ("what you have is an open question — use add_question"), with a level or kind outside the field's options, `implementation` without `concerns`, an unknown area, both `overturns` and `refines`, `overturns`/`refines` on a decision not in force or already superseded, `refines` without `still_stands`, `answers` on a question not open, or a duplicate (same summary, decision, proposed or in force). Creates the decision and runs `accept` (a new decision is in force at once), adds the links, then: `overturns` → `supersedes` link and `supersede` on the old one; `refines` → `supersedes` link and `supersede_partially` with Still stands; `answers` → `resolves` link and `resolve` with the thesis as the answer. |
+| `add_question` | `project`, `question`, `closes_when`, `section`, `area`, `areas[]?`, `concerns[]?`, `context?`, `assignee?`, `recommendation?`, `recommended_level?`, `overturns?`, `allow_duplicate?` | Refused without a closing condition, with a section or recommended level outside the field's options, a recommended level without a recommendation, an unknown area, `overturns` on a question not open, or a duplicate (same summary, question, open). `overturns` → `supersedes` link from the new question and `resolve` on the old one. |
+| `close_question` | `key`, `decision`, `answer?` | The question must be open; the decision in force or partially superseded. `resolves` link and `resolve` with the answer (default: the decision's summary). |
+| `mark_partly_overturned` | `key`, `by`, `still_stands` | `key` in force without a successor; `by` in force and later. `supersedes` link and `supersede_partially`. |
+| `set_still_stands` | `key`, `still_stands` | Only a partially superseded decision; a new text. Runs `revert_supersede` and `supersede_partially` again with the new text (the status is not editable by workflow). |
+| `undo_supersession` | `key`, `by` | Corrects a recording mistake, not a change of mind: `revert_supersede`, deletes the `supersedes` link from `by`, clears Still stands. |
+| `set_decision_level` / `set_decision_kind` | `key`, `level` / `kind` | Only while proposed or in force; `implementation` needs a `concerns` link; an unchanged value is refused. |
+| `set_decision_areas` | `key`, `areas[]` | Same editability; an empty or unchanged list is refused. The first area becomes the Epic Link; `concerns_area` links are added and deleted to match. |
+| `edit_question` | `key`, `assignee?`, `recommendation?`, `recommended_level?` | Only an open question; an empty string clears; clearing the recommendation clears its level; an edit that changes nothing is refused. |
+
+There is no tool to edit a decision's text and no duplicate marking: a change of mind is a new decision.
+
+**Guards in the general tools.** In a project with a profile, `create_issue` / `create_issues` refuse the two
+register types, `transition_issue` refuses transitions of register issues, `link_issues` refuses the
+`supersedes`, `resolves` and `concerns_area` link types on register issues, and `update_issue` /
+`assign_to_epic` refuse register issues. Each refusal names the register tool to use. A failed profile read
+never blocks ordinary work: the tool proceeds with a warning.
+
 ## 5. Configuration
 
 Load order (first wins):
@@ -308,6 +394,41 @@ is case-insensitive. A person in two rules gets both components. A value that do
 is ignored as a whole (never applied half-way) and reported. Limit: only jira-tools applies the rules —
 an assignment made by hand in Jira adds no component.
 
+### 5.3 Register profile (in Jira, per project)
+
+The register tools (§4.7) find the instance's ids through the project's register profile, kept as the key
+`registry` of the same project property `jira-tools` (§5.2); writers keep each other's keys. Saving needs
+Administer Projects; `/registry-config` creates and refreshes it.
+
+```json
+{
+  "issueTypes":  { "decision": "10500", "question": "10501" },
+  "fields":      { "level": "customfield_12001", "rationale": "customfield_12002" },
+  "statuses":    { "proposed": "11400", "in_force": "11401", "superseded": "11403",
+                   "partially_superseded": "11402", "open": "1", "resolved": "5" },
+  "transitions": { "accept": { "proposed": "11" },
+                   "revert_supersede": { "superseded": "51", "partially_superseded": "61" } },
+  "linkTypes":   { "supersedes": { "id": "10600", "name": "Supersedes", "inward": "is superseded by", "outward": "supersedes" } },
+  "sectionOptions": [ { "id": "13001", "value": "Blocking next steps" } ],
+  "levelOptions": ["binding", "implementation"],
+  "kindOptions": ["business", "technical", "process"],
+  "recommendedLevelOptions": ["binding", "implementation"],
+  "names": { "fields.level": "Level" },
+  "updatedBy": "pm.user",
+  "updatedAt": "2026-11-30T10:00:00.000Z"
+}
+```
+
+- Every role is optional: a partial profile is valid, and a tool that needs a missing role refuses before any
+  write, naming it and what to do.
+- Transitions are kept per from-status, because Jira lists them only for an issue's current status and may
+  use another id from another status.
+- A save merges role by role: a role found again replaces the stored one, a stored role not found again stays,
+  option lists found again replace the stored ones.
+- Code holds English role names only. An instance whose objects carry other names maps them through `names`
+  (role path → the name or field id the user picked in `/registry-config`).
+- A value that does not match the schema is ignored as a whole and reported.
+
 ## 6. Skills (slash commands)
 
 Each skill = a directory with `SKILL.md` (frontmatter: `name`, `description` — the description must be
@@ -366,6 +487,10 @@ specific, since auto-invocation by the model depends on it).
   merges the change (a person joins or leaves, a new rule), previews the FULL list with
   `set_project_rules dry_run=true` (people resolved to usernames, ambiguous names asked back), and saves
   only after confirmation.
+- **`/registry-config <project>`** — sets up the register profile (§5.3): runs `set_registry_profile` as a dry
+  run, shows the roles it could not match with the instance's candidate names, asks the user to pick, asks for
+  sample issues in the statuses whose transitions are still missing, previews the merged profile, and saves
+  only after confirmation. Ends with `check_registry_profile`.
 **Golden rule of write skills** (`/create-task`, `/feedback`, `/test-cases`): the agent **structures what the
 user provided and asks about gaps — it never invents content**. An empty template section is a
 signal to ask a question (and to gently push), not to fill it with a guess;
@@ -417,6 +542,10 @@ Mock `globalThis.fetch`. Cover:
 - shared project rules (§5.2): matching by person and type, add-only merge on create and on an assignee
   change, a failed read that does not block the write, and `set_project_rules` (dry run, all-or-nothing
   validation, ambiguous people, kept property keys, the 403 message, the budget),
+- the register (§4.7, §5.3): profile parsing, merging and saving next to the component rules, discovery, the
+  read model and its link directions, every refusal of the register writes with no write made, the operation
+  order and transition fields, the report of a failure half-way, the guards in the general tools, and the
+  tool visibility,
 - create rails (§4.2 safeguards 5 and 6): the refused create without a sprint choice (also for one item
   of a batch), the epic and sub-task exemption, the exact bug layout, the `[label]` title, a localised bug
   type, and `custom_template`.
@@ -478,6 +607,11 @@ manual write tests are allowed (Phase 2); automated tests stay read-only.
   7. ✅ **Sprint question and standard bug template** (done) — every new ticket needs the user's choice
      "active sprint or backlog", and every bug follows the standard bug template (§4.2 safeguards 5 and 6).
      Asked for by the team on 2026-11-25.
+  8. ✅ **Decision and question register** (done) — for projects that keep decisions and open questions in
+     Jira as register issue types: the register profile (§5.3) and `/registry-config`, read tools, register
+     writes with the register rules in code, guards in the general write tools, and tool visibility by profile
+     (§4.7). Later phase: proposals of levels and areas, level reviews, consistency signals, full-text search
+     over the register, the `binding` filter of `list_decisions`.
 - **Backlog:** research into AI-first team practices (deliverable: a report with recommendations, not
   code); Notion→Jira once access to the Notion MCP is obtained (configuration, not development).
 - **Rejected/shelved without a deadline:** task-context memory (Jira is the source of truth, a
@@ -486,6 +620,9 @@ manual write tests are allowed (Phase 2); automated tests stay read-only.
 ## 10. Definition of Done
 
 - `npm test` green; `claude plugin validate` with no errors.
+- Register (§4.7): on a project with the register workflow, `/registry-config` saves a profile that
+  `check_registry_profile` passes, the register tools show up in the client, and a decision recorded with
+  `add_decision` reads back in Jira with its fields, links and status.
 - The full 8.3 checklist passes on a clean install.
 - The README is enough for a new team member to install on their own in <10 minutes.
 - **Anonymization:** grepping the repo finds no token, password, company production

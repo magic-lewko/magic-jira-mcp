@@ -10,6 +10,7 @@ Format: `<project> [sprint] [tags:a,b,c]` — project falls back to `defaultProj
 
 1. Build JQL and call the `search_issues` MCP tool (server `jira`):
    - Base: `project = <PROJECT> AND assignee = currentUser()`
+   - Register issues are not tasks: call `get_registry_profile` for the project. When it gives a "JQL clause to leave register issues out", add it: `AND <clause>`. Open questions handed to the user are listed by `open_questions` with `assignee`, not here.
    - Sprint given by name: `AND sprint = "<name>"`; the user asking for the "current" sprint (in any language) → `AND sprint in openSprints()`
    - Tags: `AND labels in (a, b, c)`
    - Order: `ORDER BY status, priority DESC`

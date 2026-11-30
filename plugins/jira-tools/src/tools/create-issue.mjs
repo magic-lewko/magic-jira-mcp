@@ -1,8 +1,9 @@
 import { z } from 'zod'
 import { JiraError } from '../jira-client.mjs'
 import { consumeWriteBudget, findDuplicate } from '../write-guard.mjs'
-import { ISSUE_ITEM_INPUT, buildIssueFields, createRailError, loadProjectTypes } from '../issue-fields.mjs'
-import { loadRulesForWrite } from '../project-rules.mjs'
+import { ISSUE_ITEM_INPUT, buildIssueFields, createRailError, loadProjectTypes, resolveIssueType } from '../issue-fields.mjs'
+import { loadRulesForWrite, readProjectProperty } from '../project-rules.mjs'
+import { INSTEAD, guardProfile, requestedRegisterType } from '../registry/guard.mjs'
 
 /**
  * WRITE tool. Creates exactly ONE issue. Hard rails: session budget,
@@ -46,6 +47,15 @@ export default {
     const refusal = createRailError(args, { config, project, projectTypes })
     if (refusal) throw new JiraError(`Not created — ${refusal}`)
 
+    // One property read for the register guard and the component rules.
+    const property = await readProjectProperty(config, client, project)
+    const guard = await guardProfile(config, client, project, property)
+    const resolved = resolveIssueType(config, project, projectTypes, args.issue_type)
+    const registerType = requestedRegisterType(guard.profile, resolved, args.issue_type)
+    if (registerType) {
+      throw new JiraError(`Not created — ${registerType}s of the register are created with ${INSTEAD.create}, which keep the register rules.`)
+    }
+
     if (!args.allow_duplicate) {
       const duplicate = await findDuplicate(config, client, project, summary, { parent: parentKey })
       if (duplicate) {
@@ -58,7 +68,7 @@ export default {
       }
     }
 
-    const rules = args.assignee ? await loadRulesForWrite(config, client, project) : { componentRules: [] }
+    const rules = args.assignee ? await loadRulesForWrite(config, client, project, property) : { componentRules: [] }
     const { fields, ruleComponents } = await buildIssueFields(args, {
       config, client, project, projectTypes, componentRules: rules.componentRules,
     })
@@ -66,7 +76,7 @@ export default {
     consumeWriteBudget(config, 'create')
     const created = await client.createIssue(config, fields)
     const ruleNote = ruleComponents.length ? ` · component ${ruleComponents.join(', ')} added by the project rule` : ''
-    return [`Created ${created.key} — ${config.server}/browse/${created.key}${ruleNote}`, rules.warning]
+    return [`Created ${created.key} — ${config.server}/browse/${created.key}${ruleNote}`, rules.warning, guard.warning]
       .filter(Boolean).join('\n')
   },
 }

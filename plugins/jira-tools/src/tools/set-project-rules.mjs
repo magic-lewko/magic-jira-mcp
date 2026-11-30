@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { JiraError } from '../jira-client.mjs'
 import { assertWriteBudget, consumeWriteBudget } from '../write-guard.mjs'
 import { resolveIssueType } from '../issue-fields.mjs'
-import { RULES_PROPERTY, formatComponentRules, loadProjectRules } from '../project-rules.mjs'
+import { RULES_PROPERTY, formatComponentRules, readPropertyObject } from '../project-rules.mjs'
 
 /** Rules per project, and people per rule. */
 const MAX_RULES = 30
@@ -124,10 +124,12 @@ export default {
       ].join('\n')
     }
 
-    const current = await loadProjectRules(config, client, key)
+    // The raw property value, not the parsed rules: other keys (the register
+    // profile) must survive even when the stored component rules are invalid.
+    const current = await readPropertyObject(config, client, key)
     const me = await client.getMyself(config)
     const value = {
-      ...current.value,
+      ...current,
       componentRules: rules,
       updatedBy: me?.name ?? '?',
       updatedAt: new Date().toISOString(),

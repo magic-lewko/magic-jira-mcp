@@ -36,6 +36,26 @@ import addTestSteps from './add-test-steps.mjs'
 import createTestCycle from './create-test-cycle.mjs'
 import addTestsToCycle from './add-tests-to-cycle.mjs'
 import setExecutionStatus from './set-execution-status.mjs'
+import getRegistryProfile from './get-registry-profile.mjs'
+import setRegistryProfile from './set-registry-profile.mjs'
+import checkRegistryProfile from './check-registry-profile.mjs'
+import listDecisions from './list-decisions.mjs'
+import getDecision from './get-decision.mjs'
+import getDecisions from './get-decisions.mjs'
+import openQuestions from './open-questions.mjs'
+import getQuestion from './get-question.mjs'
+import getQuestions from './get-questions.mjs'
+import howItIsNow from './how-it-is-now.mjs'
+import addDecision from './add-decision.mjs'
+import addQuestion from './add-question.mjs'
+import closeQuestion from './close-question.mjs'
+import markPartlyOverturned from './mark-partly-overturned.mjs'
+import setStillStands from './set-still-stands.mjs'
+import undoSupersession from './undo-supersession.mjs'
+import setDecisionLevel from './set-decision-level.mjs'
+import setDecisionKind from './set-decision-kind.mjs'
+import setDecisionAreas from './set-decision-areas.mjs'
+import editQuestion from './edit-question.mjs'
 
 /** Read-only tools. */
 export const readTools = [
@@ -54,6 +74,8 @@ export const readTools = [
   listTestCycles,
   searchTestExecutions,
   getTestCase,
+  getRegistryProfile,
+  checkRegistryProfile,
 ]
 
 /** Write tools — guarded in code by the session budget and the duplicate guard. */
@@ -73,4 +95,30 @@ export const writeTools = [
   createTestCycle,
   addTestsToCycle,
   setExecutionStatus,
+  setRegistryProfile,
+]
+
+/**
+ * Tools of the decision and question register (SPEC §4.7). They work only in a
+ * project with a register profile; the profile tools themselves stay in the
+ * read and write lists so a project can be set up first.
+ */
+export const registryTools = [
+  listDecisions,
+  getDecision,
+  getDecisions,
+  openQuestions,
+  getQuestion,
+  getQuestions,
+  howItIsNow,
+  addDecision,
+  addQuestion,
+  closeQuestion,
+  markPartlyOverturned,
+  setStillStands,
+  undoSupersession,
+  setDecisionLevel,
+  setDecisionKind,
+  setDecisionAreas,
+  editQuestion,
 ]

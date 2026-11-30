@@ -1,6 +1,6 @@
 # jira-tools
 
-Ask Claude about your self-hosted Jira instead of clicking around it. Examples: "show my tasks in PROJ", "sprint health for PROJ", "create a bug on iOS". One MCP server, two homes: Claude Code and Claude Desktop. 30 tools, 11 skills.
+Ask Claude about your self-hosted Jira instead of clicking around it. Examples: "show my tasks in PROJ", "sprint health for PROJ", "create a bug on iOS". One MCP server, two homes: Claude Code and Claude Desktop. 50 tools, 12 skills.
 
 Full tour: [docs/use-cases.md](plugins/jira-tools/docs/use-cases.md). Spec: [SPEC.md](SPEC.md).
 
@@ -62,6 +62,8 @@ Tests (Zephyr Squad): write test cases with steps from a story, build a test cyc
 
 Project rules: save a rule once per project, for example "bugs for Nowak get the Frontend component". The rule is kept in Jira, so all members of the project get it. The plugin then adds the component when it creates a ticket or changes the assignee. Run `/jira-tools:project-rules PROJ`.
 
+Decision register: some projects keep decisions and open questions in Jira, as issue types with their own workflow. In such a project, record a decision with its reason and level, supersede it with a new decision, and close a question with a decision. The register tools keep the same rules every time. Set up the project once with `/jira-tools:registry-config PROJ`. The register tools show only in a project with a register profile.
+
 ## Guardrails
 
 - Session budget stops a runaway create loop (default 100 creates, 300 writes; raise with `writeBudget` in the config).
@@ -69,6 +71,7 @@ Project rules: save a rule once per project, for example "bugs for Nowak get the
 - One ticket per call.
 - `/jira-tools:create-task` previews before it creates.
 - Every created ticket gets an `ai-generated` label.
+- In a project with a register profile, the general tools do not change decisions or questions. The register tools do it, and they show a preview first.
 
 ## For developers
 

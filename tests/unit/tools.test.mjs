@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { registerTools } from '../../plugins/jira-tools/src/server.mjs'
-import { readTools } from '../../plugins/jira-tools/src/tools/index.mjs'
+import { readTools, registryTools, writeTools } from '../../plugins/jira-tools/src/tools/index.mjs'
 import { JiraError } from '../../plugins/jira-tools/src/jira-client.mjs'
 
 const fixture = JSON.parse(
@@ -29,7 +29,7 @@ function stubServer() {
 /** Register everything against a fake client and return the tool map. */
 function setup({ client = {}, config = CONFIG, write = [] } = {}) {
   const server = stubServer()
-  registerTools(server, { getConfig: () => config, client }, { write })
+  registerTools(server, { getConfig: () => config, client }, { write, registry: [] })
   return server.tools
 }
 
@@ -47,6 +47,7 @@ test('all read tools are registered', () => {
     'search_issues', 'get_issue', 'list_boards', 'get_active_sprint', 'get_sprint_issues',
     'get_epic_status', 'get_issue_changelog', 'get_current_user', 'get_project_config',
     'get_project_rules', 'get_version', 'download_update', 'list_test_cycles', 'search_test_executions', 'get_test_case',
+    'get_registry_profile', 'check_registry_profile',
   ]
   assert.deepEqual([...tools.keys()].sort(), expected.sort())
   assert.equal(readTools.length, expected.length)
@@ -230,4 +231,17 @@ test('get_project_config builds a full profile with epic link detection', async 
   assert.match(text, /Statuses \(column order\): To Do → Done/)
   assert.match(text, /"epicLinkField": "customfield_10008"/)
   assert.match(text, /"iOS"/)
+})
+
+// --- README counts ---------------------------------------------------------------
+
+test('the README tool and skill counts match the code', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+  const readme = readFileSync(join(root, 'README.md'), 'utf8')
+  const m = /(\d+) tools, (\d+) skills/.exec(readme)
+  assert.ok(m, 'README states "<n> tools, <m> skills"')
+  assert.equal(Number(m[1]), readTools.length + writeTools.length + registryTools.length, 'tool count')
+  const skillsDir = join(root, 'plugins', 'jira-tools', 'skills')
+  const skills = readdirSync(skillsDir).filter((d) => existsSync(join(skillsDir, d, 'SKILL.md')))
+  assert.equal(Number(m[2]), skills.length, 'skill count')
 })

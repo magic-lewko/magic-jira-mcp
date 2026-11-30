@@ -1,8 +1,9 @@
 import { z } from 'zod'
 import { JiraError } from '../jira-client.mjs'
 import { assertWriteBudget, consumeWriteBudget, findDuplicate } from '../write-guard.mjs'
-import { ISSUE_ITEM_INPUT, buildIssueFields, createRailError, loadProjectTypes } from '../issue-fields.mjs'
-import { loadRulesForWrite } from '../project-rules.mjs'
+import { ISSUE_ITEM_INPUT, buildIssueFields, createRailError, loadProjectTypes, resolveIssueType } from '../issue-fields.mjs'
+import { loadRulesForWrite, readProjectProperty } from '../project-rules.mjs'
+import { INSTEAD, guardProfile, requestedRegisterType } from '../registry/guard.mjs'
 
 /** Jira Server's default cap for /rest/api/2/issue/bulk. */
 const MAX_ITEMS = 50
@@ -75,8 +76,18 @@ export default {
       const refusal = createRailError(item, { config, project, projectTypes })
       if (refusal) throw new JiraError(`Nothing created — item ${index + 1} ("${item.summary.trim()}"): ${refusal}`)
     }
+    // One property read for the register guard and the component rules.
+    const property = await readProjectProperty(config, client, project)
+    const guard = await guardProfile(config, client, project, property)
+    for (const [index, item] of items.entries()) {
+      const resolved = resolveIssueType(config, project, projectTypes, item.issue_type)
+      const registerType = requestedRegisterType(guard.profile, resolved, item.issue_type)
+      if (registerType) {
+        throw new JiraError(`Nothing created — item ${index + 1} ("${item.summary.trim()}"): ${registerType}s of the register are created with ${INSTEAD.create}, which keep the register rules.`)
+      }
+    }
     const rules = items.some((item) => item.assignee)
-      ? await loadRulesForWrite(config, client, project)
+      ? await loadRulesForWrite(config, client, project, property)
       : { componentRules: [] }
     const seen = new Set()
     const payload = []
@@ -130,6 +141,7 @@ export default {
       lines.push(`${failed.size} item(s) failed — fix and create those again; the created ones are NOT rolled back.`)
     }
     if (rules.warning) lines.push(rules.warning)
+    if (guard.warning) lines.push(guard.warning)
     return lines.join('\n')
   },
 }

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { JiraError } from '../jira-client.mjs'
 import { consumeWriteBudget } from '../write-guard.mjs'
+import { INSTEAD, refuseRegisterIssues } from '../registry/guard.mjs'
 
 /**
  * WRITE tool. Registered only behind JIRA_ALLOW_WRITE=true.
@@ -27,6 +28,9 @@ export default {
    */
   async run({ key, transition_name }, { config, client }) {
     const issueKey = key.trim().toUpperCase()
+    const warnings = await refuseRegisterIssues(config, client, [issueKey], {
+      action: 'a plain transition', instead: INSTEAD.transition,
+    })
     const { transitions = [] } = await client.listTransitions(config, issueKey)
 
     const wanted = transition_name.trim().toLowerCase()
@@ -41,6 +45,6 @@ export default {
     consumeWriteBudget(config, 'write')
     await client.doTransition(config, issueKey, match.id)
     const target = match.to?.name ? ` → status: ${match.to.name}` : ''
-    return `${issueKey}: transitioned to "${match.name}"${target}.`
+    return [`${issueKey}: transitioned to "${match.name}"${target}.`, ...warnings].join('\n')
   },
 }

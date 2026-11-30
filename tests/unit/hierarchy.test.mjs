@@ -17,7 +17,10 @@ const CONFIG = {
 }
 
 /** No duplicates anywhere, unless a test overrides searchIssues. */
-const NO_DUPLICATES = { searchIssues: async () => ({ issues: [], total: 0, startAt: 0 }) }
+const NO_DUPLICATES = {
+  searchIssues: async () => ({ issues: [], total: 0, startAt: 0 }),
+  getProjectProperty: async () => null,
+}
 
 const TYPES_WITH_SUBTASK = { issueTypes: [{ name: 'Story', subtask: false }, { name: 'Sub-task', subtask: true }] }
 

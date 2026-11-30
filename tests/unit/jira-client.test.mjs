@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 
 import {
   expandKeys, jiraFetch, searchIssues, getSprintIssues, listBoards, linkIssues, createSprint, JiraError,
+  doTransition, deleteIssueLink, getIssueEditMeta, getCreateMeta, getProjectStatuses,
 } from '../../plugins/jira-tools/src/jira-client.mjs'
 
 const CONFIG = { server: 'https://jira.example.pl', token: 'secret-token' }
@@ -175,4 +176,52 @@ test('createSprint: POSTs name + originBoardId, adds goal and dates only when gi
   assert.deepEqual(JSON.parse(calls[1].init.body), {
     name: 'Sprint 14', originBoardId: 7, goal: 'Ship', startDate: start, endDate: end,
   })
+})
+
+// --- register additions -----------------------------------------------------
+
+test('doTransition: sends fields only when given', async () => {
+  const calls = mockFetch([{ status: 204, body: '' }, { status: 204, body: '' }])
+  await doTransition(CONFIG, 'PROJ-1', 31)
+  assert.equal(calls[0].url, 'https://jira.example.pl/rest/api/2/issue/PROJ-1/transitions')
+  assert.equal(calls[0].init.method, 'POST')
+  assert.deepEqual(JSON.parse(calls[0].init.body), { transition: { id: '31' } })
+
+  await doTransition(CONFIG, 'PROJ-1', '31', { fields: { customfield_12004: 'The logo stays.' } })
+  assert.deepEqual(JSON.parse(calls[1].init.body), {
+    transition: { id: '31' }, fields: { customfield_12004: 'The logo stays.' },
+  })
+})
+
+test('deleteIssueLink: DELETE on the link id, empty answer is null', async () => {
+  const calls = mockFetch([{ status: 204, body: '' }])
+  assert.equal(await deleteIssueLink(CONFIG, '20345'), null)
+  assert.equal(calls[0].url, 'https://jira.example.pl/rest/api/2/issueLink/20345')
+  assert.equal(calls[0].init.method, 'DELETE')
+})
+
+test('getIssueEditMeta: asks for type, status, links, editmeta and transition fields', async () => {
+  const calls = mockFetch([{ status: 200, body: { key: 'PROJ-7' } }])
+  await getIssueEditMeta(CONFIG, 'PROJ-7')
+  const url = new URL(calls[0].url)
+  assert.equal(url.pathname, '/rest/api/2/issue/PROJ-7')
+  assert.equal(url.searchParams.get('fields'), 'issuetype,status,issuelinks')
+  assert.equal(url.searchParams.get('expand'), 'editmeta,transitions.fields')
+})
+
+test('getCreateMeta: one project, the given types, fields expanded', async () => {
+  const calls = mockFetch([{ status: 200, body: { projects: [] } }])
+  await getCreateMeta(CONFIG, 'PROJ', ['10500', '10501'])
+  const url = new URL(calls[0].url)
+  assert.equal(url.pathname, '/rest/api/2/issue/createmeta')
+  assert.equal(url.searchParams.get('projectKeys'), 'PROJ')
+  assert.equal(url.searchParams.get('issuetypeIds'), '10500,10501')
+  assert.equal(url.searchParams.get('expand'), 'projects.issuetypes.fields')
+})
+
+test('getProjectStatuses: statuses per issue type of one project', async () => {
+  const calls = mockFetch([{ status: 200, body: [{ id: '10500', statuses: [] }] }])
+  const types = await getProjectStatuses(CONFIG, 'PROJ')
+  assert.equal(types[0].id, '10500')
+  assert.equal(calls[0].url, 'https://jira.example.pl/rest/api/2/project/PROJ/statuses')
 })
